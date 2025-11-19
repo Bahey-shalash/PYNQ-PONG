@@ -2,15 +2,15 @@
 -- @file vga_controller_tb.vhdl
 --=============================================================================
 -- Standard library
-library ieee;
-library std;
+LIBRARY ieee;
+LIBRARY std;
 -- Standard packages
-use std.env.all;
-use ieee.std_logic_1164.all;
-use ieee.numeric_std.all;
+USE std.env.ALL;
+USE ieee.std_logic_1164.ALL;
+USE ieee.numeric_std.ALL;
 -- Packages
-library work;
-use work.dsd_prj_pkg.all;
+LIBRARY work;
+USE work.dsd_prj_pkg.ALL;
 
 --=============================================================================
 --
@@ -39,341 +39,335 @@ use work.dsd_prj_pkg.all;
 --=============================================================================
 -- ENTITY DECLARATION FOR VGA_CONTROLLER_TB
 --=============================================================================
-entity vga_controller_tb is
-end entity vga_controller_tb;
+ENTITY vga_controller_tb IS
+END ENTITY vga_controller_tb;
 
 --=============================================================================
 -- ARCHITECTURE DECLARATION
 --=============================================================================
-architecture tb of vga_controller_tb is
+ARCHITECTURE tb OF vga_controller_tb IS
 
---=============================================================================
--- TYPE AND CONSTANT DECLARATIONS
---=============================================================================
-  constant CLK_HIGH : time := 6.667 ns; -- Clock is 75 MHz, approximate with 6.667 ns, 74.996 MHz
-  constant CLK_LOW  : time := 6.667 ns;
-  constant CLK_PER  : time := CLK_LOW + CLK_HIGH;
-  constant CLK_STIM : time := 1 ns;
+  --=============================================================================
+  -- TYPE AND CONSTANT DECLARATIONS
+  --=============================================================================
+  CONSTANT CLK_HIGH : TIME := 6.667 ns; -- Clock is 75 MHz, approximate with 6.667 ns, 74.996 MHz
+  CONSTANT CLK_LOW : TIME := 6.667 ns;
+  CONSTANT CLK_PER : TIME := CLK_LOW + CLK_HIGH;
+  CONSTANT CLK_STIM : TIME := 1 ns;
 
-  constant FRAME_WIDTH  : integer := HS_DISPLAY + HS_FRONT_PORCH + HS_PULSE + HS_BACK_PORCH; -- See http://tinyvga.com/vga-timing/1024x768@70Hz
-  constant FRAME_HEIGHT : integer := (VS_DISPLAY + VS_FRONT_PORCH + VS_PULSE + VS_BACK_PORCH)*FRAME_WIDTH;
+  CONSTANT FRAME_WIDTH : INTEGER := HS_DISPLAY + HS_FRONT_PORCH + HS_PULSE + HS_BACK_PORCH; -- See http://tinyvga.com/vga-timing/1024x768@70Hz
+  CONSTANT FRAME_HEIGHT : INTEGER := (VS_DISPLAY + VS_FRONT_PORCH + VS_PULSE + VS_BACK_PORCH) * FRAME_WIDTH;
 
---=============================================================================
--- SIGNAL DECLARATIONS
---=============================================================================
+  --=============================================================================
+  -- SIGNAL DECLARATIONS
+  --=============================================================================
 
-  signal CLKxCI : std_logic := '0';
-  signal RSTxRI : std_logic := '1';
+  SIGNAL CLKxCI : STD_LOGIC := '0';
+  SIGNAL RSTxRI : STD_LOGIC := '1';
 
-  signal XCoordxDO : unsigned(COORD_BW - 1 downto 0);
-  signal YCoordxDO : unsigned(COORD_BW - 1 downto 0);
+  SIGNAL XCoordxDO : unsigned(COORD_BW - 1 DOWNTO 0);
+  SIGNAL YCoordxDO : unsigned(COORD_BW - 1 DOWNTO 0);
 
-  signal HSxSO : std_logic;
-  signal VSxSO : std_logic;
+  SIGNAL HSxSO : STD_LOGIC;
+  SIGNAL VSxSO : STD_LOGIC;
 
-  signal RedxSO   : std_logic_VECTOR(COLOR_BW - 1 downto 0);
-  signal GreenxSO : std_logic_VECTOR(COLOR_BW - 1 downto 0);
-  signal BluexSO  : std_logic_VECTOR(COLOR_BW - 1 downto 0);
+  SIGNAL RedxSO : STD_LOGIC_VECTOR(COLOR_BW - 1 DOWNTO 0);
+  SIGNAL GreenxSO : STD_LOGIC_VECTOR(COLOR_BW - 1 DOWNTO 0);
+  SIGNAL BluexSO : STD_LOGIC_VECTOR(COLOR_BW - 1 DOWNTO 0);
 
---=============================================================================
--- COMPONENT DECLARATIONS
---=============================================================================
-  component vga_controller is
-    port (
-      CLKxCI : in std_logic;
-      RSTxRI : in std_logic;
+  --=============================================================================
+  -- COMPONENT DECLARATIONS
+  --=============================================================================
+  COMPONENT vga_controller IS
+    PORT (
+      CLKxCI : IN STD_LOGIC;
+      RSTxRI : IN STD_LOGIC;
 
       -- Data/color input
-      RedxSI   : in std_logic_VECTOR(COLOR_BW - 1 downto 0);
-      GreenxSI : in std_logic_VECTOR(COLOR_BW - 1 downto 0);
-      BluexSI  : in std_logic_VECTOR(COLOR_BW - 1 downto 0);
+      RedxSI : IN STD_LOGIC_VECTOR(COLOR_BW - 1 DOWNTO 0);
+      GreenxSI : IN STD_LOGIC_VECTOR(COLOR_BW - 1 DOWNTO 0);
+      BluexSI : IN STD_LOGIC_VECTOR(COLOR_BW - 1 DOWNTO 0);
 
       -- Coordinate output
-      XCoordxDO : out unsigned(COORD_BW - 1 downto 0);
-      YCoordxDO : out unsigned(COORD_BW - 1 downto 0);
+      XCoordxDO : OUT unsigned(COORD_BW - 1 DOWNTO 0);
+      YCoordxDO : OUT unsigned(COORD_BW - 1 DOWNTO 0);
 
       -- Timing output
-      HSxSO : out std_logic;
-      VSxSO : out std_logic;
+      HSxSO : OUT STD_LOGIC;
+      VSxSO : OUT STD_LOGIC;
 
       -- Data/color output
-      RedxSO   : out std_logic_VECTOR(COLOR_BW - 1 downto 0);
-      GreenxSO : out std_logic_VECTOR(COLOR_BW - 1 downto 0);
-      BluexSO  : out std_logic_VECTOR(COLOR_BW - 1 downto 0)
+      RedxSO : OUT STD_LOGIC_VECTOR(COLOR_BW - 1 DOWNTO 0);
+      GreenxSO : OUT STD_LOGIC_VECTOR(COLOR_BW - 1 DOWNTO 0);
+      BluexSO : OUT STD_LOGIC_VECTOR(COLOR_BW - 1 DOWNTO 0)
     );
-  end component vga_controller;
+  END COMPONENT vga_controller;
 
---=============================================================================
--- ARCHITECTURE BEGIN
---=============================================================================
-begin
+  --=============================================================================
+  -- ARCHITECTURE BEGIN
+  --=============================================================================
+BEGIN
 
---=============================================================================
--- COMPONENT INSTANTIATIONS
---=============================================================================
--------------------------------------------------------------------------------
--- The design under test
--------------------------------------------------------------------------------
-  dut: vga_controller
-    port map (
-      CLKxCI => CLKxCI,
-      RSTxRI => RSTxRI,
+  --=============================================================================
+  -- COMPONENT INSTANTIATIONS
+  --=============================================================================
+  -------------------------------------------------------------------------------
+  -- The design under test
+  -------------------------------------------------------------------------------
+  dut : vga_controller
+  PORT MAP(
+    CLKxCI => CLKxCI,
+    RSTxRI => RSTxRI,
 
-      RedxSI   => "1111",
-      GreenxSI => "1111",
-      BluexSI  => "1111",
+    RedxSI => "1111",
+    GreenxSI => "1111",
+    BluexSI => "1111",
 
-      HSxSO => HSxSO,
-      VSxSO => VSxSO,
+    HSxSO => HSxSO,
+    VSxSO => VSxSO,
 
-      XCoordxDO => XCoordxDO,
-      YCoordxDO => YCoordxDO,
+    XCoordxDO => XCoordxDO,
+    YCoordxDO => YCoordxDO,
 
-      RedxSO   => RedxSO,
-      GreenxSO => GreenxSO,
-      BluexSO  => BluexSO
-    );
+    RedxSO => RedxSO,
+    GreenxSO => GreenxSO,
+    BluexSO => BluexSO
+  );
 
---=============================================================================
--- CLOCK PROCESS
--- Process for generating the clock signal
---=============================================================================
-  p_clock: process is
-  begin
+  --=============================================================================
+  -- CLOCK PROCESS
+  -- Process for generating the clock signal
+  --=============================================================================
+  p_clock : PROCESS IS
+  BEGIN
     CLKxCI <= '0';
-    wait for CLK_LOW;
+    WAIT FOR CLK_LOW;
     CLKxCI <= '1';
-    wait for CLK_HIGH;
-  end process p_clock;
+    WAIT FOR CLK_HIGH;
+  END PROCESS p_clock;
 
---=============================================================================
--- RESET PROCESS
--- Process for generating initial reset
---=============================================================================
-  p_reset: process is
-  begin
+  --=============================================================================
+  -- RESET PROCESS
+  -- Process for generating initial reset
+  --=============================================================================
+  p_reset : PROCESS IS
+  BEGIN
     RSTxRI <= '1';
-    wait until CLKxCI'event and CLKxCI = '1'; -- Align to clock
-    wait for (2*CLK_PER + CLK_STIM);
+    WAIT UNTIL CLKxCI'event AND CLKxCI = '1'; -- Align to clock
+    WAIT FOR (2 * CLK_PER + CLK_STIM);
     RSTxRI <= '0';
-    wait;
-  end process p_reset;
+    WAIT;
+  END PROCESS p_reset;
 
---=============================================================================
--- HSYNC VERIFICATION PROCESSS
--- Verifies the length of the pulse and line
---=============================================================================
-  p_verify_hsync: process is
+  --=============================================================================
+  -- HSYNC VERIFICATION PROCESSS
+  -- Verifies the length of the pulse and line
+  --=============================================================================
+  p_verify_hsync : PROCESS IS
 
-    variable ClockCNT : integer := 0; -- Number of clock cycles
+    VARIABLE ClockCNT : INTEGER := 0; -- Number of clock cycles
 
-    variable HSPrev : std_logic := '0'; -- Previous value of HSxSO
+    VARIABLE HSPrev : STD_LOGIC := '0'; -- Previous value of HSxSO
 
-    variable HSyncCCHighPrev : integer := 0; -- Cycle where output went high
-    variable HSyncCCLow      : integer := 0; -- Cycle where output went low
+    VARIABLE HSyncCCHighPrev : INTEGER := 0; -- Cycle where output went high
+    VARIABLE HSyncCCLow : INTEGER := 0; -- Cycle where output went low
 
-    variable HSyncPulseWidthCC : integer := 0; -- Horizontal sync pulse width in clock cycles
-    variable HLineWidthCC      : integer := 0; -- Horizontal line width in clock cycles
+    VARIABLE HSyncPulseWidthCC : INTEGER := 0; -- Horizontal sync pulse width in clock cycles
+    VARIABLE HLineWidthCC : INTEGER := 0; -- Horizontal line width in clock cycles
 
-    variable HSyncPulseWidthSec : time := 0 ns; -- Horizontal sync pulse width in seconds
-    variable HLineWidthSec      : time := 0 ns; -- Horizontal line width in seconds
+    VARIABLE HSyncPulseWidthSec : TIME := 0 ns; -- Horizontal sync pulse width in seconds
+    VARIABLE HLineWidthSec : TIME := 0 ns; -- Horizontal line width in seconds
 
-    variable HSyncPulseWidthCCGOLDEN : integer := HS_PULSE;    -- 136, See http://tinyvga.com/vga-timing/1024x768@70Hz
-    variable HLineWidthCCGOLDEN      : integer := FRAME_WIDTH; -- 1328
+    VARIABLE HSyncPulseWidthCCGOLDEN : INTEGER := HS_PULSE; -- 136, See http://tinyvga.com/vga-timing/1024x768@70Hz
+    VARIABLE HLineWidthCCGOLDEN : INTEGER := FRAME_WIDTH; -- 1328
 
     -- 136/(75 MHz)*1ns = 1813.333333 ns but simulation time resolution too low, so we get 136*(2*6.667 ns) = 1813.424 ns
     -- 1328/(75 MHz)*1ns = 17706.666666667 ns but simulation time resolution too low, so we get 1328*(2*6.667 ns) = 17707.552 ns
-    variable HSyncPulseWidthSecGOLDEN : time := 1813.424 ns;
-    variable HLineWidthSecGOLDEN      : time := 17707.552 ns;
+    VARIABLE HSyncPulseWidthSecGOLDEN : TIME := 1813.424 ns;
+    VARIABLE HLineWidthSecGOLDEN : TIME := 17707.552 ns;
 
-    variable HSyncPulseWidthNumErrors : integer := 0; -- Number of errors for horizontal sync pulse widths
-    variable HLineWidthNumErrors      : integer := 0; -- Number of errors for horizontal line widths
+    VARIABLE HSyncPulseWidthNumErrors : INTEGER := 0; -- Number of errors for horizontal sync pulse widths
+    VARIABLE HLineWidthNumErrors : INTEGER := 0; -- Number of errors for horizontal line widths
 
-    variable HSyncPulseWidthNumCorrect : integer := 0; -- Number of correct horizontal sync pulse widths
-    variable HLineWidthNumCorrect      : integer := 0; -- Number of correct horizontal line widths
+    VARIABLE HSyncPulseWidthNumCorrect : INTEGER := 0; -- Number of correct horizontal sync pulse widths
+    VARIABLE HLineWidthNumCorrect : INTEGER := 0; -- Number of correct horizontal line widths
 
-  begin
+  BEGIN
 
-    wait until CLKxCI'event and CLKxCI = '1' and RSTxRI = '0';
-    wait for CLK_STIM;
+    WAIT UNTIL CLKxCI'event AND CLKxCI = '1' AND RSTxRI = '0';
+    WAIT FOR CLK_STIM;
 
-    while now < 50 ms loop
+    WHILE now < 50 ms LOOP
 
       HSPrev := HSxSO;
 
       -- Save prev pulse and wait 1 CC, then check if falling/rising edges since last cycle
-      wait until CLKxCI'event and CLKxCI = '1';
+      WAIT UNTIL CLKxCI'event AND CLKxCI = '1';
       ClockCNT := ClockCNT + 1;
-      wait for CLK_STIM;
+      WAIT FOR CLK_STIM;
 
       -- Falling edge of HSxSO
-      if HSxSO = '0' and HSPrev = '1' then
+      IF HSxSO = '0' AND HSPrev = '1' THEN
         HSyncCCLow := ClockCNT;
-      end if;
+      END IF;
 
       -- Rising edge of HSxSO
-      if HSxSO = '1' and HSPrev = '0' then
+      IF HSxSO = '1' AND HSPrev = '0' THEN
 
-        HSyncPulseWidthCC  := ClockCNT - HSyncCCLow;      -- Polarity is negative so pulse width is from falling edge to rising edge
-        HLineWidthCC       := ClockCNT - HSyncCCHighPrev; -- For line width, count from the rising edge to the rising edge of sync
-        HSyncPulseWidthSec := HSyncPulseWidthCC  * CLK_PER;
-        HLineWidthSec      := HLineWidthCC * CLK_PER;
+        HSyncPulseWidthCC := ClockCNT - HSyncCCLow; -- Polarity is negative so pulse width is from falling edge to rising edge
+        HLineWidthCC := ClockCNT - HSyncCCHighPrev; -- For line width, count from the rising edge to the rising edge of sync
+        HSyncPulseWidthSec := HSyncPulseWidthCC * CLK_PER;
+        HLineWidthSec := HLineWidthCC * CLK_PER;
 
         HSyncCCHighPrev := ClockCNT;
 
         -- Error checking
-        if HSyncPulseWidthCC /= HSyncPulseWidthCCGOLDEN then
-          report
-            lf & "Horizontal sync pulse width is " & integer'image(HSyncPulseWidthCC) & " CC, expected " & integer'image(HSyncPulseWidthCCGOLDEN) &
-            lf & "Horizontal sync pulse width is " & time'image(HSyncPulseWidthSec) & ", expected (approx) " & time'image(HSyncPulseWidthSecGOLDEN) &
+        IF HSyncPulseWidthCC /= HSyncPulseWidthCCGOLDEN THEN
+          REPORT
+            lf & "Horizontal sync pulse width is " & INTEGER'image(HSyncPulseWidthCC) & " CC, expected " & INTEGER'image(HSyncPulseWidthCCGOLDEN) &
+            lf & "Horizontal sync pulse width is " & TIME'image(HSyncPulseWidthSec) & ", expected (approx) " & TIME'image(HSyncPulseWidthSecGOLDEN) &
             lf
-          severity warning;
+            SEVERITY warning;
           HSyncPulseWidthNumErrors := HSyncPulseWidthNumErrors + 1;
 
-        else
+        ELSE
           HSyncPulseWidthNumCorrect := HSyncPulseWidthNumCorrect + 1;
-        end if;
+        END IF;
 
-        if HLineWidthCC /= HLineWidthCCGOLDEN then
-          report
-            lf & "Horizontal line width is " & integer'image(HLineWidthCC) & " CC, expected " & integer'image(HLineWidthCCGOLDEN) &
-            lf & "Horizontal line width is " & time'image(HLineWidthSec) & ", expected (approx) " & time'image(HLineWidthSecGOLDEN) &
+        IF HLineWidthCC /= HLineWidthCCGOLDEN THEN
+          REPORT
+            lf & "Horizontal line width is " & INTEGER'image(HLineWidthCC) & " CC, expected " & INTEGER'image(HLineWidthCCGOLDEN) &
+            lf & "Horizontal line width is " & TIME'image(HLineWidthSec) & ", expected (approx) " & TIME'image(HLineWidthSecGOLDEN) &
             lf
-          severity warning;
+            SEVERITY warning;
           HLineWidthNumErrors := HLineWidthNumErrors + 1;
 
-          else
+        ELSE
           HLineWidthNumCorrect := HLineWidthNumCorrect + 1;
-        end if;
-      end if;
-    end loop;
+        END IF;
+      END IF;
+    END LOOP;
 
-
-
-    report
+    REPORT
       lf & "********************************************************************" &
       lf & "HORIZONTAL SYNC CHECK COMPLETE" &
-      lf & "    Got " & integer'image(HSyncPulseWidthNumErrors) & " errors for horizontal pulse width (1 is okay initially)" &
-      lf & "    Got " & integer'image(HLineWidthNumErrors) & " errors for horizontal line width (1 is okay initially)" &
-      lf & "    Got " & integer'image(HSyncPulseWidthNumCorrect) & " correct for horizontal pulse width" &
-      lf & "    Got " & integer'image(HLineWidthNumCorrect) & " correct for horizontal line width" &
+      lf & "    Got " & INTEGER'image(HSyncPulseWidthNumErrors) & " errors for horizontal pulse width (1 is okay initially)" &
+      lf & "    Got " & INTEGER'image(HLineWidthNumErrors) & " errors for horizontal line width (1 is okay initially)" &
+      lf & "    Got " & INTEGER'image(HSyncPulseWidthNumCorrect) & " correct for horizontal pulse width" &
+      lf & "    Got " & INTEGER'image(HLineWidthNumCorrect) & " correct for horizontal line width" &
       lf & "********************************************************************" &
       lf;
 
-    wait for 1 ms;
+    WAIT FOR 1 ms;
     stop(0);
 
-  end process p_verify_hsync;
+  END PROCESS p_verify_hsync;
 
---=============================================================================
--- VSYNC VERIFICATION PROCESSS
--- Verifies the length of the pulse and frame
---=============================================================================
-  p_verify_vsync: process is
+  --=============================================================================
+  -- VSYNC VERIFICATION PROCESSS
+  -- Verifies the length of the pulse and frame
+  --=============================================================================
+  p_verify_vsync : PROCESS IS
 
-    variable ClockCNT : integer := 0;
+    VARIABLE ClockCNT : INTEGER := 0;
 
-    variable VSPrev : std_logic := '0';
+    VARIABLE VSPrev : STD_LOGIC := '0';
 
-    variable VSyncCCHighPrev : integer := 0;
-    variable VSyncCCLow      : integer := 0;
+    VARIABLE VSyncCCHighPrev : INTEGER := 0;
+    VARIABLE VSyncCCLow : INTEGER := 0;
 
-    variable VSyncPulseWidthCC : integer := 0;
-    variable VFrameWidthCC     : integer := 0;
+    VARIABLE VSyncPulseWidthCC : INTEGER := 0;
+    VARIABLE VFrameWidthCC : INTEGER := 0;
 
-    variable VSyncPulseWidthSec : time := 0 ns;
-    variable VFrameWidthSec     : time := 0 ns;
+    VARIABLE VSyncPulseWidthSec : TIME := 0 ns;
+    VARIABLE VFrameWidthSec : TIME := 0 ns;
 
-    variable VSyncPulseWidthCCGOLDEN : integer := VS_PULSE*FRAME_WIDTH; -- 7968 See http://tinyvga.com/vga-timing/1024x768@70Hz
-    variable VFrameWidthCCGOLDEN     : integer := FRAME_HEIGHT;         -- 1070368
+    VARIABLE VSyncPulseWidthCCGOLDEN : INTEGER := VS_PULSE * FRAME_WIDTH; -- 7968 See http://tinyvga.com/vga-timing/1024x768@70Hz
+    VARIABLE VFrameWidthCCGOLDEN : INTEGER := FRAME_HEIGHT; -- 1070368
 
     -- 7968/(75 MHz)*1ns = 106240 ns but simulation time resolution too low, so we get 7968*(2*6.667) = 106245.312 ns
     -- 1070368/(75 MHz)*1ns = 14271573.333333 ns but simulation time resolution too low, so we get 1070368*(2*6.667 ns) = 14272286.912 ns
-    variable VSyncPulseWidthSecGOLDEN : time := 106245.312 ns;
-    variable VFrameWidthSecGOLDEN     : time := 14272286.912 ns;
+    VARIABLE VSyncPulseWidthSecGOLDEN : TIME := 106245.312 ns;
+    VARIABLE VFrameWidthSecGOLDEN : TIME := 14272286.912 ns;
 
-    variable VSyncPulseWidthNumErrors : integer := 0;
-    variable VFrameWidthNumErrors     : integer := 0;
+    VARIABLE VSyncPulseWidthNumErrors : INTEGER := 0;
+    VARIABLE VFrameWidthNumErrors : INTEGER := 0;
 
-    variable VSyncPulseWidthNumCorrect : integer := 0;
-    variable VFrameWidthNumCorrect     : integer := 0;
+    VARIABLE VSyncPulseWidthNumCorrect : INTEGER := 0;
+    VARIABLE VFrameWidthNumCorrect : INTEGER := 0;
 
-  begin
+  BEGIN
 
-    wait until CLKxCI'event and CLKxCI = '1' and RSTxRI = '0';
-    wait for CLK_STIM;
+    WAIT UNTIL CLKxCI'event AND CLKxCI = '1' AND RSTxRI = '0';
+    WAIT FOR CLK_STIM;
 
-    while now < 50 ms loop
+    WHILE now < 50 ms LOOP
 
       VSPrev := VSxSO;
 
       -- Save prev pulse and wait 1 CC, then check if falling/rising edges since last cycle
-      wait until CLKxCI'event and CLKxCI = '1';
+      WAIT UNTIL CLKxCI'event AND CLKxCI = '1';
       ClockCNT := ClockCNT + 1;
-      wait for CLK_STIM;
+      WAIT FOR CLK_STIM;
 
       -- Falling edge of VSxSO
-      if VSxSO = '0' and VSPrev = '1' then
+      IF VSxSO = '0' AND VSPrev = '1' THEN
         VSyncCCLow := ClockCNT;
-      end if;
+      END IF;
 
       -- Rising edge of VSxSO
+      IF VSxSO = '1' AND VSPrev = '0' THEN
 
-
-      if VSxSO = '1' and VSPrev = '0' then
-
-        VSyncPulseWidthCC  := ClockCNT - VSyncCCLow;      -- Polarity is negative so pulse width is from falling edge to rising edge
-        VFrameWidthCC      := ClockCNT - VSyncCCHighPrev; -- For frame width, count from the rising edge to the rising edge of sync
-        VSyncPulseWidthSec := VSyncPulseWidthCC  * CLK_PER;
-        VFrameWidthSec     := VFrameWidthCC * CLK_PER;
+        VSyncPulseWidthCC := ClockCNT - VSyncCCLow; -- Polarity is negative so pulse width is from falling edge to rising edge
+        VFrameWidthCC := ClockCNT - VSyncCCHighPrev; -- For frame width, count from the rising edge to the rising edge of sync
+        VSyncPulseWidthSec := VSyncPulseWidthCC * CLK_PER;
+        VFrameWidthSec := VFrameWidthCC * CLK_PER;
 
         VSyncCCHighPrev := ClockCNT;
 
         -- Error checking
-        if VSyncPulseWidthCC /= VSyncPulseWidthCCGOLDEN then
-          report
-            lf & "Vertical sync pulse width is " & integer'image(VSyncPulseWidthCC) & " CC, expected " & integer'image(VSyncPulseWidthCCGOLDEN) &
-            lf & "Vertical sync pulse width is " & time'image(VSyncPulseWidthSec) & ", expected (approx) " & time'image(VSyncPulseWidthSecGOLDEN) &
+        IF VSyncPulseWidthCC /= VSyncPulseWidthCCGOLDEN THEN
+          REPORT
+            lf & "Vertical sync pulse width is " & INTEGER'image(VSyncPulseWidthCC) & " CC, expected " & INTEGER'image(VSyncPulseWidthCCGOLDEN) &
+            lf & "Vertical sync pulse width is " & TIME'image(VSyncPulseWidthSec) & ", expected (approx) " & TIME'image(VSyncPulseWidthSecGOLDEN) &
             lf
-          severity warning;
+            SEVERITY warning;
           VSyncPulseWidthNumErrors := VSyncPulseWidthNumErrors + 1;
 
-        else
+        ELSE
           VSyncPulseWidthNumCorrect := VSyncPulseWidthNumCorrect + 1;
-        end if;
+        END IF;
 
-        if VFrameWidthCC /= VFrameWidthCCGOLDEN then
-          report
-            lf & "Vertical frame width is " & integer'image(VFrameWidthCC) & " CC, expected " & integer'image(VFrameWidthCCGOLDEN) &
-            lf & "Vertical frame width is " & time'image(VFrameWidthSec) & ", expected (approx) " & time'image(VFrameWidthSecGOLDEN) &
+        IF VFrameWidthCC /= VFrameWidthCCGOLDEN THEN
+          REPORT
+            lf & "Vertical frame width is " & INTEGER'image(VFrameWidthCC) & " CC, expected " & INTEGER'image(VFrameWidthCCGOLDEN) &
+            lf & "Vertical frame width is " & TIME'image(VFrameWidthSec) & ", expected (approx) " & TIME'image(VFrameWidthSecGOLDEN) &
             lf
-          severity warning;
+            SEVERITY warning;
           VFrameWidthNumErrors := VFrameWidthNumErrors + 1;
 
-        else
+        ELSE
           VFrameWidthNumCorrect := VFrameWidthNumCorrect + 1;
-        end if;
-      end if;
-    end loop;
+        END IF;
+      END IF;
+    END LOOP;
 
-
-
-    report
+    REPORT
       lf & "********************************************************************" &
       lf & "VERTICAL SYNC CHECK COMPLETE" &
-      lf & "    Got " & integer'image(VSyncPulseWidthNumErrors) & " errors for vertical pulse width (1 is okay initially)" &
-      lf & "    Got " & integer'image(VFrameWidthNumErrors) & " errors for vertical frame width (1 is okay initially)" &
-      lf & "    Got " & integer'image(VSyncPulseWidthNumCorrect) & " correct for vertical pulse width" &
-      lf & "    Got " & integer'image(VFrameWidthNumCorrect) & " correct for vertical frame width" &
+      lf & "    Got " & INTEGER'image(VSyncPulseWidthNumErrors) & " errors for vertical pulse width (1 is okay initially)" &
+      lf & "    Got " & INTEGER'image(VFrameWidthNumErrors) & " errors for vertical frame width (1 is okay initially)" &
+      lf & "    Got " & INTEGER'image(VSyncPulseWidthNumCorrect) & " correct for vertical pulse width" &
+      lf & "    Got " & INTEGER'image(VFrameWidthNumCorrect) & " correct for vertical frame width" &
       lf & "********************************************************************" &
       lf;
 
-    wait for 1 ms;
+    WAIT FOR 1 ms;
     stop(0);
 
-  end process p_verify_vsync;
+  END PROCESS p_verify_vsync;
 
-end architecture tb;
+END ARCHITECTURE tb;
 --=============================================================================
 -- ARCHITECTURE END
 --=============================================================================
