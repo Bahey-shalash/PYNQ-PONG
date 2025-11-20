@@ -60,6 +60,5 @@ Thumbs.db
 *.str
 *.wdb
 *.ltx
-
-# Specific lab05 path (extra safety)
-lab05_vga/work_lab05_vga/
+*.conf
+*tcl
