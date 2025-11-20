@@ -50,15 +50,23 @@ END vga_controller;
 -- ARCHITECTURE DECLARATION
 --=============================================================================
 ARCHITECTURE rtl OF vga_controller IS
-  -- Counter for X Coordinate
+  -- Counter for X Coordinate (Column / Pixel)
   SIGNAL CNTXxDP, CNTXxDN : unsigned(COORD_BW - 1 DOWNTO 0);
-  -- Counter for Y Coordinate
+  -- Counter for Y Coordinate (Row)
   SIGNAL CNTYxDP, CNTYxDN : unsigned(COORD_BW - 1 DOWNTO 0);
+  -- Boundary Constants for Y axis (Row)
+  CONSTANT TOPTHRSROW : NATURAL := VS_PULSE + VS_FRONT_PORCH; -- (Row 9)
+  CONSTANT BOTTTOMTHRSROW : NATURAL := VS_DISPLAY - VS_BACK_PORCH; -- (Row 738)
+  --Boundary Constants for X axis (Column)
+  CONSTANT TOPTHRSCOL : NATURAL := HS_PULSE + HS_FRONT_PORCH; -- (Col 160)
+  CONSTANT BOTTTOMTHRSCOL : NATURAL := HS_DISPLAY - HS_BACK_PORCH; -- (Col 880)
 
   --=============================================================================
   -- ARCHITECTURE BEGIN
   --=============================================================================
 BEGIN
+
+
 
   -- TODO: Implement your own code here
 
