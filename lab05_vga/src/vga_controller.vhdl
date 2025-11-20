@@ -50,8 +50,10 @@ END vga_controller;
 -- ARCHITECTURE DECLARATION
 --=============================================================================
 ARCHITECTURE rtl OF vga_controller IS
-
-  -- TODO: Implement your own code here
+  -- Counter for X Coordinate
+  SIGNAL CNTXxDP, CNTXxDN : unsigned(COORD_BW - 1 DOWNTO 0);
+  -- Counter for Y Coordinate
+  SIGNAL CNTYxDP, CNTYxDN : unsigned(COORD_BW - 1 DOWNTO 0);
 
   --=============================================================================
   -- ARCHITECTURE BEGIN
