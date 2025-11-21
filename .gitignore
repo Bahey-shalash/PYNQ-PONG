@@ -62,3 +62,5 @@ Thumbs.db
 *.ltx
 *.conf
 *tcl
+#everything under work_lab05_vga folder
+work_lab05_vga/
