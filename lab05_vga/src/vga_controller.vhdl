@@ -125,6 +125,7 @@ BEGIN
   -------------------------------------------------------------------------------
   -- Registered outputs: sync, coordinates, and RGB
   -------------------------------------------------------------------------------
+  --REVIEW: WE NEED TO SEPERATE THE COMBINATIONAL AND SEQUENTIAL LOGIC HERE, register here only to sync with CLK 
   PROCESS (CLKxCI, RSTxRI)
   BEGIN
     IF (RSTxRI = '1') THEN
