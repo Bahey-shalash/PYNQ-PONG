@@ -1,4 +1,4 @@
--- File: lab05_vga/src/COORD_BW_BIT_counter.vhdl
+-- File: lab05_vga/src/vga_x_counter.vhdl
 
 -- Standard library
 LIBRARY ieee;
@@ -11,15 +11,15 @@ USE work.dsd_prj_pkg.ALL;
 
 -- Counter that increments an unsigned(COORD_BW-1 DOWNTO 0) from 0 up to
 -- HS_TOTAL-1 and then wraps to 0.
-ENTITY counter_COORD_BW_bit IS
+ENTITY vga_x_counter IS
     PORT (
         CLKxCI  : IN  STD_LOGIC;
         RSTxRI  : IN  STD_LOGIC;
         OUT_XxSO: OUT unsigned(COORD_BW - 1 DOWNTO 0)
     );
-END counter_COORD_BW_bit;
+END vga_x_counter;
 
-ARCHITECTURE rtl OF counter_COORD_BW_bit IS
+ARCHITECTURE rtl OF vga_x_counter IS
 
     CONSTANT HS_TOTAL : NATURAL :=
         HS_DISPLAY + HS_FRONT_PORCH + HS_PULSE + HS_BACK_PORCH;

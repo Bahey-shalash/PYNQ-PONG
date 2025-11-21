@@ -85,14 +85,14 @@ BEGIN
   -------------------------------------------------------------------------------
   -- Counter instantiations
   -------------------------------------------------------------------------------
-  COORD_BW_counter : ENTITY work.counter_COORD_BW_bit(rtl)
+  COORD_BW_counter : ENTITY work.vga_x_counter(rtl)
     PORT MAP(
       CLKxCI => CLKxCI,
       RSTxRI => RSTxRI,
       OUT_XxSO => PixelX_xS
     );
 
-  line_counter : ENTITY work.line_CNT(rtl)
+  line_counter : ENTITY work.vga_y_counter(rtl)
     PORT MAP(
       CLKxCI => CLKxCI,
       RSTxRI => RSTxRI,

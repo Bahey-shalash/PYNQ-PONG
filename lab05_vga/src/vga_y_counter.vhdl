@@ -1,4 +1,4 @@
--- File: lab05_vga/src/line_counter.vhdl
+-- File: lab05_vga/src/vga_y_counter.vhdl
 
 LIBRARY ieee;
 USE ieee.std_logic_1164.ALL;
@@ -7,16 +7,16 @@ USE ieee.numeric_std.ALL;
 LIBRARY work;
 USE work.dsd_prj_pkg.ALL;
 
-ENTITY line_CNT IS
+ENTITY vga_y_counter IS
     PORT (
         CLKxCI    : IN  STD_LOGIC;
         RSTxRI    : IN  STD_LOGIC;
         pixelXxSI : IN  unsigned(COORD_BW - 1 DOWNTO 0);  -- horizontal counter
         OUT_YxSO  : OUT unsigned(COORD_BW - 1 DOWNTO 0)   -- vertical counter
     );
-END ENTITY line_CNT;
+END ENTITY vga_y_counter;
 
-ARCHITECTURE rtl OF line_CNT IS
+ARCHITECTURE rtl OF vga_y_counter IS
 
     CONSTANT HS_TOTAL : NATURAL :=
         HS_DISPLAY + HS_FRONT_PORCH + HS_PULSE + HS_BACK_PORCH;
