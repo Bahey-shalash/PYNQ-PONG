@@ -45,3 +45,22 @@ vsim.wlf
 # OS files
 .DS_Store
 Thumbs.db
+
+
+
+# Vivado garbage
+*.cache/
+*.hw/
+*.xpr
+*.runs/
+*.ip_user_files/
+*.sim/
+*.jou
+*.log
+*.str
+*.wdb
+*.ltx
+*.conf
+*tcl
+#everything under work_lab05_vga folder
+work_lab05_vga/
