@@ -38,12 +38,13 @@ BEGIN
     PROCESS (ALL)
     BEGIN
         CNTxDN <= CNTxDP; -- default: hold value
-
-        IF pixelXxSI = HS_TOTAL_U THEN
-            IF CNTxDP = VS_TOTAL_U THEN
-                CNTxDN <= (OTHERS => '0');
+        --REV_BAHEY: Changed VS_TOTAL_U to VS_TOTAL_U - 1 to make it go from 0 to VS_TOTAL-1
+        --REV_BAHEY: Changed pixelXxSI comparison to HS_TOTAL_U - 1
+        IF pixelXxSI = HS_TOTAL_U - 1 THEN -- end of line
+            IF CNTxDP = VS_TOTAL_U - 1 THEN
+                CNTxDN <= (OTHERS => '0');  -- wrap frame
             ELSE
-                CNTxDN <= CNTxDP + 1;
+                CNTxDN <= CNTxDP + 1; -- next line
             END IF;
         END IF;
     END PROCESS;
