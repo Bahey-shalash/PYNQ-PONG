@@ -41,36 +41,6 @@ END vga_controller;
 --=============================================================================
 ARCHITECTURE rtl OF vga_controller IS
 
-  -- Totals
-  CONSTANT HS_TOTAL : NATURAL :=
-  HS_DISPLAY + HS_FRONT_PORCH + HS_PULSE + HS_BACK_PORCH;
-
-  CONSTANT VS_TOTAL : NATURAL :=
-  VS_DISPLAY + VS_FRONT_PORCH + VS_PULSE + VS_BACK_PORCH;
-
-  -- Sync start/end (inclusive start, exclusive end)
-  CONSTANT HS_SYNC_START : NATURAL := HS_DISPLAY + HS_FRONT_PORCH;
-  CONSTANT HS_SYNC_END : NATURAL := HS_DISPLAY + HS_FRONT_PORCH + HS_PULSE;
-
-  CONSTANT VS_SYNC_START : NATURAL := VS_DISPLAY + VS_FRONT_PORCH;
-  CONSTANT VS_SYNC_END : NATURAL := VS_DISPLAY + VS_FRONT_PORCH + VS_PULSE;
-
-  -- Unsigned versions for direct comparison
-  CONSTANT HS_SYNC_START_U : unsigned(COORD_BW - 1 DOWNTO 0) :=
-  to_unsigned(HS_SYNC_START, COORD_BW);
-  CONSTANT HS_SYNC_END_U : unsigned(COORD_BW - 1 DOWNTO 0) :=
-  to_unsigned(HS_SYNC_END, COORD_BW);
-
-  CONSTANT VS_SYNC_START_U : unsigned(COORD_BW - 1 DOWNTO 0) :=
-  to_unsigned(VS_SYNC_START, COORD_BW);
-  CONSTANT VS_SYNC_END_U : unsigned(COORD_BW - 1 DOWNTO 0) :=
-  to_unsigned(VS_SYNC_END, COORD_BW);
-
-  CONSTANT HS_DISPLAY_U : unsigned(COORD_BW - 1 DOWNTO 0) :=
-  to_unsigned(HS_DISPLAY, COORD_BW);
-  CONSTANT VS_DISPLAY_U : unsigned(COORD_BW - 1 DOWNTO 0) :=
-  to_unsigned(VS_DISPLAY, COORD_BW);
-
   -- Internal counters (raw coordinates)
   SIGNAL PixelX_xS : unsigned(COORD_BW - 1 DOWNTO 0);
   SIGNAL LineY_xS : unsigned(COORD_BW - 1 DOWNTO 0);
@@ -79,6 +49,10 @@ ARCHITECTURE rtl OF vga_controller IS
   SIGNAL HS_comb : STD_LOGIC;
   SIGNAL VS_comb : STD_LOGIC;
   SIGNAL display_active : STD_LOGIC;
+  --REV New intermediate signals for combinational logic
+  Red_comb : IN STD_LOGIC_VECTOR(COLOR_BW - 1 DOWNTO 0);
+  Green_comb : IN STD_LOGIC_VECTOR(COLOR_BW - 1 DOWNTO 0);
+  Blue_comb : IN STD_LOGIC_VECTOR(COLOR_BW - 1 DOWNTO 0);
 
 BEGIN
 
@@ -121,44 +95,49 @@ BEGIN
     WHEN (PixelX_xS < HS_DISPLAY_U AND LineY_xS < VS_DISPLAY_U)
     ELSE
     '0';
+  -------------------------------------------------------------------------------------
+  -- Color Output Logic (If in visible area send input -> output | If outside -> black)
+  -------------------------------------------------------------------------------------
+  --REV Moved logic from inside clocked process to combinational logic
+  IF display_active = '1' THEN
+    Red_comb <= RedxSI;
+    Green_comb <= GreenxSI;
+    Blue_comb <= BluexSI;
+  ELSE
+    Red_comb <= (OTHERS => '0');
+    Green_comb <= (OTHERS => '0');
+    Blue_comb <= (OTHERS => '0');
+  END IF;
+END IF;
+-------------------------------------------------------------------------------
+-- Registered outputs: sync, coordinates, and RGB
+-------------------------------------------------------------------------------
+PROCESS (CLKxCI, RSTxRI)
+BEGIN
+  IF (RSTxRI = '1') THEN
+    -- Default idle values on reset
+    HSxSO <= '1';
+    VSxSO <= '1';
+    XCoordxDO <= (OTHERS => '0');
+    YCoordxDO <= (OTHERS => '0');
+    RedxSO <= (OTHERS => '0');
+    GreenxSO <= (OTHERS => '0');
+    BluexSO <= (OTHERS => '0');
 
-  -------------------------------------------------------------------------------
-  -- Registered outputs: sync, coordinates, and RGB
-  -------------------------------------------------------------------------------
-  --REVIEW: WE NEED TO SEPERATE THE COMBINATIONAL AND SEQUENTIAL LOGIC HERE, register here only to sync with CLK 
-  PROCESS (CLKxCI, RSTxRI)
-  BEGIN
-    IF (RSTxRI = '1') THEN
-      -- Default idle values on reset
-      HSxSO <= '1';
-      VSxSO <= '1';
-      XCoordxDO <= (OTHERS => '0');
-      YCoordxDO <= (OTHERS => '0');
-      RedxSO <= (OTHERS => '0');
-      GreenxSO <= (OTHERS => '0');
-      BluexSO <= (OTHERS => '0');
+  ELSIF rising_edge(CLKxCI) THEN
+    -- Register sync outputs
+    HSxSO <= HS_comb;
+    VSxSO <= VS_comb;
 
-    ELSIF rising_edge(CLKxCI) THEN
-      -- Register sync outputs
-      HSxSO <= HS_comb;
-      VSxSO <= VS_comb;
+    -- Register coordinates (raw counters for now)
+    XCoordxDO <= PixelX_xS;
+    YCoordxDO <= LineY_xS;
 
-      -- Register coordinates (raw counters for now)
-      XCoordxDO <= PixelX_xS;
-      YCoordxDO <= LineY_xS;
+    -- Color Output
+    RedxSO <= Red_comb;
+    GreenxSO <= Green_comb;
+    BluexSO <= Blue_comb;
 
-      -- Color output: white in visible region (given TB drives inputs to "1111"),
-      -- black elsewhere (blanking period)
-      IF display_active = '1' THEN
-        RedxSO <= RedxSI;
-        GreenxSO <= GreenxSI;
-        BluexSO <= BluexSI;
-      ELSE
-        RedxSO <= (OTHERS => '0');
-        GreenxSO <= (OTHERS => '0');
-        BluexSO <= (OTHERS => '0');
-      END IF;
-    END IF;
   END PROCESS;
 
 END ARCHITECTURE rtl;

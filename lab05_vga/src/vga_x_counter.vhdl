@@ -13,21 +13,17 @@ USE work.dsd_prj_pkg.ALL;
 -- HS_TOTAL-1 and then wraps to 0.
 ENTITY vga_x_counter IS
     PORT (
-        CLKxCI  : IN  STD_LOGIC;
-        RSTxRI  : IN  STD_LOGIC;
-        OUT_XxSO: OUT unsigned(COORD_BW - 1 DOWNTO 0)
+        CLKxCI : IN STD_LOGIC;
+        RSTxRI : IN STD_LOGIC;
+        OUT_XxSO : OUT unsigned(COORD_BW - 1 DOWNTO 0)
     );
 END vga_x_counter;
 
 ARCHITECTURE rtl OF vga_x_counter IS
 
-    CONSTANT HS_TOTAL : NATURAL :=
-        HS_DISPLAY + HS_FRONT_PORCH + HS_PULSE + HS_BACK_PORCH;
-
     SIGNAL CNTxDN, CNTxDP : unsigned(COORD_BW - 1 DOWNTO 0);
 
 BEGIN
-
     -- Register (flip-flop) for the horizontal counter
     PROCESS (CLKxCI, RSTxRI)
     BEGIN
@@ -41,9 +37,9 @@ BEGIN
     -- Next-state logic: count 0 .. HS_TOTAL-1 then wrap
     PROCESS (ALL)
     BEGIN
-        CNTxDN <= CNTxDP;  -- default
+        CNTxDN <= CNTxDP; -- default
 
-        IF CNTxDP = to_unsigned(HS_TOTAL - 1, COORD_BW) THEN
+        IF CNTxDP = HS_TOTAL_U THEN
             CNTxDN <= (OTHERS => '0');
         ELSE
             CNTxDN <= CNTxDP + 1;

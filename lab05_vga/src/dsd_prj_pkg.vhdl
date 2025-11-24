@@ -32,11 +32,41 @@ PACKAGE dsd_prj_pkg IS
   CONSTANT HS_POLARITY : STD_LOGIC := '0'; -- Polarity indicates value of sync signal in sync period
   -- with negative polarity meaning active LOW.
 
+  --REV Contants moved to dsd_prk_pkg file (readability and some constants are often reused) for HS and VS
+  CONSTANT HS_TOTAL : NATURAL := HS_DISPLAY + HS_FRONT_PORCH + HS_PULSE + HS_BACK_PORCH; -- Total display width in pixels
+  CONSTANT VS_TOTAL : NATURAL := VS_DISPLAY + VS_FRONT_PORCH + VS_PULSE + VS_BACK_PORCH; -- Total display width in pixels
+  -- Sync start/end (inclusive start, exclusive end)
+  CONSTANT HS_SYNC_START : NATURAL := HS_DISPLAY + HS_FRONT_PORCH;
+  CONSTANT HS_SYNC_END : NATURAL := HS_DISPLAY + HS_FRONT_PORCH + HS_PULSE;
+
+  CONSTANT VS_SYNC_START : NATURAL := VS_DISPLAY + VS_FRONT_PORCH;
+  CONSTANT VS_SYNC_END : NATURAL := VS_DISPLAY + VS_FRONT_PORCH + VS_PULSE;
+
+  -- Unsigned versions for direct comparison
+  CONSTANT HS_TOTAL_U : unsigned(COORD_BW - 1 DOWNTO 0)
+  := to_unsigned(HS_TOTAL, COORD_BW);
+  CONSTANT VS_TOTAL_U : unsigned(COORD_BW - 1 DOWNTO 0)
+  := to_unsigned(VS_TOTAL, COORD_BW);
+  CONSTANT HS_SYNC_START_U : unsigned(COORD_BW - 1 DOWNTO 0) :=
+  to_unsigned(HS_SYNC_START, COORD_BW);
+  CONSTANT HS_SYNC_END_U : unsigned(COORD_BW - 1 DOWNTO 0) :=
+  to_unsigned(HS_SYNC_END, COORD_BW);
+
+  CONSTANT VS_SYNC_START_U : unsigned(COORD_BW - 1 DOWNTO 0) :=
+  to_unsigned(VS_SYNC_START, COORD_BW);
+  CONSTANT VS_SYNC_END_U : unsigned(COORD_BW - 1 DOWNTO 0) :=
+  to_unsigned(VS_SYNC_END, COORD_BW);
+
+  CONSTANT HS_DISPLAY_U : unsigned(COORD_BW - 1 DOWNTO 0) :=
+  to_unsigned(HS_DISPLAY, COORD_BW);
+  CONSTANT VS_DISPLAY_U : unsigned(COORD_BW - 1 DOWNTO 0) :=
+  to_unsigned(VS_DISPLAY, COORD_BW);
+
   -- Vertical timing parameters
   CONSTANT VS_DISPLAY : NATURAL := 768; -- Display height in pixels
   CONSTANT VS_FRONT_PORCH : NATURAL := 3; -- Vertical sync front porch length in number of horizontal lines
   CONSTANT VS_PULSE : NATURAL := 6; -- Vertical sync pulse length in number of horizontal lines
   CONSTANT VS_BACK_PORCH : NATURAL := 29; -- Vertical sync back porch length in number of horizontal lines
   CONSTANT VS_POLARITY : STD_LOGIC := '0'; -- Vertical sync polarity
-
+  CONSTANT VS_TOTAL : NATURAL := VS_DISPLAY + VS_FRONT_PORCH + VS_PULSE + VS_BACK_PORCH; -- Total display width in pixels
 END PACKAGE dsd_prj_pkg;
