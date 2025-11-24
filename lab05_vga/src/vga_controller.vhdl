@@ -50,23 +50,29 @@ ARCHITECTURE rtl OF vga_controller IS
   SIGNAL VS_comb : STD_LOGIC;
   SIGNAL display_active : STD_LOGIC;
   --REV New intermediate signals for combinational logic
-  Red_comb : IN STD_LOGIC_VECTOR(COLOR_BW - 1 DOWNTO 0);
-  Green_comb : IN STD_LOGIC_VECTOR(COLOR_BW - 1 DOWNTO 0);
-  Blue_comb : IN STD_LOGIC_VECTOR(COLOR_BW - 1 DOWNTO 0);
-
+  --Red_comb : IN STD_LOGIC_VECTOR(COLOR_BW - 1 DOWNTO 0);
+  --Green_comb : IN STD_LOGIC_VECTOR(COLOR_BW - 1 DOWNTO 0);
+  --Blue_comb : IN STD_LOGIC_VECTOR(COLOR_BW - 1 DOWNTO 0);
+  --REV_BAHEY:In an architecture, SIGNAL declarations do not have modes
+  --REV_BAHEY: You also forgot the SIGNAL keyword :)
+  SIGNAL Red_comb : STD_LOGIC_VECTOR(COLOR_BW - 1 DOWNTO 0);
+  SIGNAL Green_comb : STD_LOGIC_VECTOR(COLOR_BW - 1 DOWNTO 0);
+  SIGNAL Blue_comb : STD_LOGIC_VECTOR(COLOR_BW - 1 DOWNTO 0);
+  --TODO: CLean up comments after reading and testing
 BEGIN
 
   -------------------------------------------------------------------------------
   -- Counter instantiations
   -------------------------------------------------------------------------------
-  COORD_BW_counter : ENTITY work.vga_x_counter(rtl)
+  --REV_BAHEY:renamed COORD_BW_counter to x_counter and y_counter
+  X_counter : ENTITY work.vga_x_counter(rtl)
     PORT MAP(
       CLKxCI => CLKxCI,
       RSTxRI => RSTxRI,
       OUT_XxSO => PixelX_xS
     );
 
-  line_counter : ENTITY work.vga_y_counter(rtl)
+  Y_counter : ENTITY work.vga_y_counter(rtl)
     PORT MAP(
       CLKxCI => CLKxCI,
       RSTxRI => RSTxRI,
@@ -98,46 +104,63 @@ BEGIN
   -------------------------------------------------------------------------------------
   -- Color Output Logic (If in visible area send input -> output | If outside -> black)
   -------------------------------------------------------------------------------------
+  --! critical part
   --REV Moved logic from inside clocked process to combinational logic
-  IF display_active = '1' THEN
-    Red_comb <= RedxSI;
-    Green_comb <= GreenxSI;
-    Blue_comb <= BluexSI;
-  ELSE
-    Red_comb <= (OTHERS => '0');
-    Green_comb <= (OTHERS => '0');
-    Blue_comb <= (OTHERS => '0');
-  END IF;
-END IF;
--------------------------------------------------------------------------------
--- Registered outputs: sync, coordinates, and RGB
--------------------------------------------------------------------------------
-PROCESS (CLKxCI, RSTxRI)
-BEGIN
-  IF (RSTxRI = '1') THEN
-    -- Default idle values on reset
-    HSxSO <= '1';
-    VSxSO <= '1';
-    XCoordxDO <= (OTHERS => '0');
-    YCoordxDO <= (OTHERS => '0');
-    RedxSO <= (OTHERS => '0');
-    GreenxSO <= (OTHERS => '0');
-    BluexSO <= (OTHERS => '0');
+  --REV_BAHEY: i dont think we can do if statements outside processes
+  --REV_BAHEY: we either need to keep it purely combinational something like this:
+  ----REV_BAHEY: The idea is:
+  --  * *_comb is computed combinationally (either the input color or 0, depending on display_active)
+  --  * The clocked process later just registers *_comb into RedxSO/GreenxSO/BluexSO.
+  -- * This keeps the "visible area" gating purely combinational and avoids illegal
+  -- * sequential IF statements outside a process.
+  Red_comb <= RedxSI WHEN display_active = '1' ELSE
+    (OTHERS => '0');
+  Green_comb <= GreenxSI WHEN display_active = '1' ELSE
+    (OTHERS => '0');
+  Blue_comb <= BluexSI WHEN display_active = '1' ELSE
+    (OTHERS => '0');
+  -- then the clocked process just registers *blabla*_comb:
 
-  ELSIF rising_edge(CLKxCI) THEN
-    -- Register sync outputs
-    HSxSO <= HS_comb;
-    VSxSO <= VS_comb;
+  --IF display_active = '1' THEN
+  --  Red_comb <= RedxSI;
+  --  Green_comb <= GreenxSI;
+  -- Blue_comb <= BluexSI;
+  -- ELSE
+  --  Red_comb <= (OTHERS => '0');
+  -- Green_comb <= (OTHERS => '0');
+  --  Blue_comb <= (OTHERS => '0');
+  -- END IF;
+  --END IF;
 
-    -- Register coordinates (raw counters for now)
-    XCoordxDO <= PixelX_xS;
-    YCoordxDO <= LineY_xS;
+  -------------------------------------------------------------------------------
+  -- Registered outputs: sync, coordinates, and RGB
+  -------------------------------------------------------------------------------
+  PROCESS (CLKxCI, RSTxRI)
+  BEGIN
+    IF (RSTxRI = '1') THEN
+      -- Default idle values on reset
+      HSxSO <= '1';
+      VSxSO <= '1';
+      XCoordxDO <= (OTHERS => '0');
+      YCoordxDO <= (OTHERS => '0');
+      RedxSO <= (OTHERS => '0');
+      GreenxSO <= (OTHERS => '0');
+      BluexSO <= (OTHERS => '0');
 
-    -- Color Output
-    RedxSO <= Red_comb;
-    GreenxSO <= Green_comb;
-    BluexSO <= Blue_comb;
+    ELSIF rising_edge(CLKxCI) THEN
+      -- Register sync outputs
+      HSxSO <= HS_comb;
+      VSxSO <= VS_comb;
 
+      -- Register coordinates (raw counters for now)
+      XCoordxDO <= PixelX_xS;
+      YCoordxDO <= LineY_xS;
+
+      -- Color Output
+      RedxSO <= Red_comb;
+      GreenxSO <= Green_comb;
+      BluexSO <= Blue_comb;
+    END IF;
   END PROCESS;
 
 END ARCHITECTURE rtl;
