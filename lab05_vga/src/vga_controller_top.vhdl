@@ -140,7 +140,30 @@ BEGIN
   --=============================================================================
   -- COLOR LOGIC (OUR TEST 1)
   --=============================================================================
-  
+  COLOR_LOGIC : PROCESS (XCoordxD, YCoordxD)
+  BEGIN
+    -- Default (black)
+    RedxSI <= (OTHERS => '0');
+    GreenxSI <= (OTHERS => '0');
+    BluexSI <= (OTHERS => '0');
+
+    -- Example assuming 640 pixels horizontally (adjust as needed)
+    IF XCoordxD < to_unsigned(160, COORD_BW) THEN
+      -- Red bar
+      RedxSI <= (OTHERS => '1');
+    ELSIF XCoordxD < to_unsigned(320, COORD_BW) THEN
+      -- Green bar
+      GreenxSI <= (OTHERS => '1');
+    ELSIF XCoordxD < to_unsigned(480, COORD_BW) THEN
+      -- Blue bar
+      BluexSI <= (OTHERS => '1');
+    ELSE
+      -- White bar
+      RedxSI <= (OTHERS => '1');
+      GreenxSI <= (OTHERS => '1');
+      BluexSI <= (OTHERS => '1');
+    END IF;
+  END PROCESS;
 
 END rtl;
 --=============================================================================
