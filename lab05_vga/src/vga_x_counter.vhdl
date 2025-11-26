@@ -38,7 +38,6 @@ BEGIN
     PROCESS (ALL)
     BEGIN
         CNTxDN <= CNTxDP; -- default
-    --REV_BAHEY: Changed HS_TOTAL_U to HS_TOTAL_U - 1 to make it go from 0 to HS_TOTAL-1
         IF CNTxDP = HS_TOTAL_U - 1 THEN
             CNTxDN <= (OTHERS => '0');
         ELSE

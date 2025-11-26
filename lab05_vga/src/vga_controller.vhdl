@@ -49,22 +49,15 @@ ARCHITECTURE rtl OF vga_controller IS
   SIGNAL HS_comb : STD_LOGIC;
   SIGNAL VS_comb : STD_LOGIC;
   SIGNAL display_active : STD_LOGIC;
-  --REV New intermediate signals for combinational logic
-  --Red_comb : IN STD_LOGIC_VECTOR(COLOR_BW - 1 DOWNTO 0);
-  --Green_comb : IN STD_LOGIC_VECTOR(COLOR_BW - 1 DOWNTO 0);
-  --Blue_comb : IN STD_LOGIC_VECTOR(COLOR_BW - 1 DOWNTO 0);
-  --REV_BAHEY:In an architecture, SIGNAL declarations do not have modes
-  --REV_BAHEY: You also forgot the SIGNAL keyword :)
   SIGNAL Red_comb : STD_LOGIC_VECTOR(COLOR_BW - 1 DOWNTO 0);
   SIGNAL Green_comb : STD_LOGIC_VECTOR(COLOR_BW - 1 DOWNTO 0);
   SIGNAL Blue_comb : STD_LOGIC_VECTOR(COLOR_BW - 1 DOWNTO 0);
-  --TODO: CLean up comments after reading and testing
+
 BEGIN
 
   -------------------------------------------------------------------------------
   -- Counter instantiations
   -------------------------------------------------------------------------------
-  --REV_BAHEY:renamed COORD_BW_counter to x_counter and y_counter
   X_counter : ENTITY work.vga_x_counter(rtl)
     PORT MAP(
       CLKxCI => CLKxCI,
@@ -104,10 +97,6 @@ BEGIN
   -------------------------------------------------------------------------------------
   -- Color Output Logic (If in visible area send input -> output | If outside -> black)
   -------------------------------------------------------------------------------------
-  --! critical part
-  --REV Moved logic from inside clocked process to combinational logic
-  --REV_BAHEY: i dont think we can do if statements outside processes
-  --REV_BAHEY: we either need to keep it purely combinational something like this:
   ----REV_BAHEY: The idea is:
   --  * *_comb is computed combinationally (either the input color or 0, depending on display_active)
   --  * The clocked process later just registers *_comb into RedxSO/GreenxSO/BluexSO.
@@ -120,18 +109,6 @@ BEGIN
   Blue_comb <= BluexSI WHEN display_active = '1' ELSE
     (OTHERS => '0');
   -- then the clocked process just registers *blabla*_comb:
-
-  --IF display_active = '1' THEN
-  --  Red_comb <= RedxSI;
-  --  Green_comb <= GreenxSI;
-  -- Blue_comb <= BluexSI;
-  -- ELSE
-  --  Red_comb <= (OTHERS => '0');
-  -- Green_comb <= (OTHERS => '0');
-  --  Blue_comb <= (OTHERS => '0');
-  -- END IF;
-  --END IF;
-
   -------------------------------------------------------------------------------
   -- Registered outputs: sync, coordinates, and RGB
   -------------------------------------------------------------------------------
