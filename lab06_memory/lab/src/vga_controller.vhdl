@@ -2,13 +2,13 @@
 -- @file vga_controller.vhdl
 --=============================================================================
 -- Standard library
-library ieee;
+LIBRARY ieee;
 -- Standard packages
-use ieee.std_logic_1164.all;
-use ieee.numeric_std.all;
+USE ieee.std_logic_1164.ALL;
+USE ieee.numeric_std.ALL;
 -- Packages
-library work;
-use work.dsd_prj_pkg.all;
+LIBRARY work;
+USE work.dsd_prj_pkg.ALL;
 
 --=============================================================================
 --
@@ -21,46 +21,140 @@ use work.dsd_prj_pkg.all;
 --=============================================================================
 -- ENTITY DECLARATION FOR VGA_CONTROLLER
 --=============================================================================
-entity vga_controller is
-  port (
-    CLKxCI : in std_logic;
-    RSTxRI : in std_logic;
+ENTITY vga_controller IS
+  PORT (
+    CLKxCI : IN STD_LOGIC;
+    RSTxRI : IN STD_LOGIC;
 
     -- Data/color input
-    RedxSI   : in std_logic_vector(COLOR_BW - 1 downto 0);
-    GreenxSI : in std_logic_vector(COLOR_BW - 1 downto 0);
-    BluexSI  : in std_logic_vector(COLOR_BW - 1 downto 0);
+    RedxSI : IN STD_LOGIC_VECTOR(COLOR_BW - 1 DOWNTO 0);
+    GreenxSI : IN STD_LOGIC_VECTOR(COLOR_BW - 1 DOWNTO 0);
+    BluexSI : IN STD_LOGIC_VECTOR(COLOR_BW - 1 DOWNTO 0);
 
     -- Coordinate output
-    XCoordxDO : out unsigned(COORD_BW - 1 downto 0);
-    YCoordxDO : out unsigned(COORD_BW - 1 downto 0);
+    XCoordxDO : OUT unsigned(COORD_BW - 1 DOWNTO 0);
+    YCoordxDO : OUT unsigned(COORD_BW - 1 DOWNTO 0);
 
     -- Timing output
-    HSxSO : out std_logic;
-    VSxSO : out std_logic;
+    HSxSO : OUT STD_LOGIC;
+    VSxSO : OUT STD_LOGIC;
 
     -- Data/color output
-    RedxSO   : out std_logic_vector(COLOR_BW - 1 downto 0);
-    GreenxSO : out std_logic_vector(COLOR_BW - 1 downto 0);
-    BluexSO  : out std_logic_vector(COLOR_BW - 1 downto 0)
+    RedxSO : OUT STD_LOGIC_VECTOR(COLOR_BW - 1 DOWNTO 0);
+    GreenxSO : OUT STD_LOGIC_VECTOR(COLOR_BW - 1 DOWNTO 0);
+    BluexSO : OUT STD_LOGIC_VECTOR(COLOR_BW - 1 DOWNTO 0)
   );
-end vga_controller;
+END vga_controller;
 
 --=============================================================================
 -- ARCHITECTURE DECLARATION
 --=============================================================================
-architecture rtl of vga_controller is
+ARCHITECTURE rtl OF vga_controller IS
+  --==================== LAB05 CONSTANTS ========================================
+  -- Internal counters (raw coordinates)
+  SIGNAL PixelX_xS : unsigned(COORD_BW - 1 DOWNTO 0);
+  SIGNAL LineY_xS : unsigned(COORD_BW - 1 DOWNTO 0);
 
-  -- TODO: Implement your own code here
+  -- Combinational sync and display-active signals
+  SIGNAL HS_comb : STD_LOGIC;
+  SIGNAL VS_comb : STD_LOGIC;
+  SIGNAL display_active : STD_LOGIC;
+  SIGNAL Red_comb : STD_LOGIC_VECTOR(COLOR_BW - 1 DOWNTO 0);
+  SIGNAL Green_comb : STD_LOGIC_VECTOR(COLOR_BW - 1 DOWNTO 0);
+  SIGNAL Blue_comb : STD_LOGIC_VECTOR(COLOR_BW - 1 DOWNTO 0);
 
---=============================================================================
--- ARCHITECTURE BEGIN
---=============================================================================
-begin
+  --==================== LAB06 CONSTANTS ========================================
+  --=============================================================================
+  -- ARCHITECTURE BEGIN
+  --=============================================================================
+BEGIN
 
-  -- TODO: Implement your own code here
+  -------------------------------------------------------------------------------
+  -- Counter instantiations
+  -------------------------------------------------------------------------------
+  X_counter : ENTITY work.vga_x_counter(rtl)
+    PORT MAP(
+      CLKxCI => CLKxCI,
+      RSTxRI => RSTxRI,
+      OUT_XxSO => PixelX_xS
+    );
 
-end rtl;
+  Y_counter : ENTITY work.vga_y_counter(rtl)
+    PORT MAP(
+      CLKxCI => CLKxCI,
+      RSTxRI => RSTxRI,
+      pixelXxSI => PixelX_xS,
+      OUT_YxSO => LineY_xS
+    );
+
+  -------------------------------------------------------------------------------
+  -- Sync generation (combinational)
+  -- Negative polarity: sync is LOW during the pulse region, HIGH otherwise.
+  -------------------------------------------------------------------------------
+  HS_comb <=
+    '0' WHEN (PixelX_xS >= HS_SYNC_START_U AND PixelX_xS < HS_SYNC_END_U)
+    ELSE
+    '1';
+
+  VS_comb <=
+    '0' WHEN (LineY_xS >= VS_SYNC_START_U AND LineY_xS < VS_SYNC_END_U)
+    ELSE
+    '1';
+
+  -------------------------------------------------------------------------------
+  -- Display-active region (visible area only)
+  -------------------------------------------------------------------------------
+  display_active <= '1'
+    WHEN (PixelX_xS < HS_DISPLAY_U AND LineY_xS < VS_DISPLAY_U)
+    ELSE
+    '0';
+  -------------------------------------------------------------------------------------
+  -- Color Output Logic (If in visible area send input -> output | If outside -> black)
+  -------------------------------------------------------------------------------------
+  ----REV_BAHEY: The idea is:
+  --  * *_comb is computed combinationally (either the input color or 0, depending on display_active)
+  --  * The clocked process later just registers *_comb into RedxSO/GreenxSO/BluexSO.
+  -- * This keeps the "visible area" gating purely combinational and avoids illegal
+  -- * sequential IF statements outside a process.
+  Red_comb <= RedxSI WHEN display_active = '1' ELSE
+    (OTHERS => '0');
+  Green_comb <= GreenxSI WHEN display_active = '1' ELSE
+    (OTHERS => '0');
+  Blue_comb <= BluexSI WHEN display_active = '1' ELSE
+    (OTHERS => '0');
+  -- then the clocked process just registers *blabla*_comb:
+  -------------------------------------------------------------------------------
+  -- Registered outputs: sync, coordinates, and RGB
+  -------------------------------------------------------------------------------
+  PROCESS (CLKxCI, RSTxRI)
+  BEGIN
+    IF (RSTxRI = '1') THEN
+      -- Default idle values on reset
+      HSxSO <= '0';
+      VSxSO <= '0';
+      XCoordxDO <= (OTHERS => '0');
+      YCoordxDO <= (OTHERS => '0');
+      RedxSO <= (OTHERS => '0');
+      GreenxSO <= (OTHERS => '0');
+      BluexSO <= (OTHERS => '0');
+
+    ELSIF rising_edge(CLKxCI) THEN
+      -- Register sync outputs
+      HSxSO <= HS_comb;
+      VSxSO <= VS_comb;
+
+      -- Register coordinates (raw counters for now)
+      XCoordxDO <= PixelX_xS;
+      YCoordxDO <= LineY_xS;
+
+      -- Color Output
+      RedxSO <= Red_comb;
+      GreenxSO <= Green_comb;
+      BluexSO <= Blue_comb;
+    END IF;
+  END PROCESS;
+
+END rtl;
 --=============================================================================
 -- ARCHITECTURE END
 --=============================================================================
