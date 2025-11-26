@@ -134,34 +134,56 @@ BEGIN
   --=============================================================================
 
   -- All white
-  RedxSI <= "1111";
-  GreenxSI <= "1111";
-  BluexSI <= "1111";
+  --RedxSI <= "1111";
+  --GreenxSI <= "1111";
+  --BluexSI <= "1111";
   --=============================================================================
   -- COLOR LOGIC (OUR TEST 1)
   --=============================================================================
+  --=============================================================================
+  -- COLOR LOGIC (fancy test pattern)
+  --  - Inside visible area:
+  --      * Base: RGB gradients based on X/Y
+  --      * White border (16 px thick)
+  --      * Cyan crosshair at the center of the screen
+  --=============================================================================
   COLOR_LOGIC : PROCESS (XCoordxD, YCoordxD)
   BEGIN
-    -- Default (black)
+    -- Default: black
     RedxSI <= (OTHERS => '0');
     GreenxSI <= (OTHERS => '0');
     BluexSI <= (OTHERS => '0');
 
-    -- Example assuming 640 pixels horizontally (adjust as needed)
-    IF XCoordxD < to_unsigned(160, COORD_BW) THEN
-      -- Red bar
-      RedxSI <= (OTHERS => '1');
-    ELSIF XCoordxD < to_unsigned(320, COORD_BW) THEN
-      -- Green bar
-      GreenxSI <= (OTHERS => '1');
-    ELSIF XCoordxD < to_unsigned(480, COORD_BW) THEN
-      -- Blue bar
-      BluexSI <= (OTHERS => '1');
-    ELSE
-      -- White bar
-      RedxSI <= (OTHERS => '1');
-      GreenxSI <= (OTHERS => '1');
-      BluexSI <= (OTHERS => '1');
+    -- Only draw inside the nominal visible area
+    IF (XCoordxD < HS_DISPLAY_U) AND (YCoordxD < VS_DISPLAY_U) THEN
+
+      -- Base smooth-ish gradient:
+      --   Red   varies with X (coarse 4-bit)
+      --   Green varies with Y
+      --   Blue = X XOR Y slice for a nice pattern
+      RedxSI <= STD_LOGIC_VECTOR(XCoordxD(9 DOWNTO 6)); -- 0..15
+      GreenxSI <= STD_LOGIC_VECTOR(YCoordxD(9 DOWNTO 6)); -- 0..15
+      BluexSI <= STD_LOGIC_VECTOR(XCoordxD(9 DOWNTO 6) XOR YCoordxD(9 DOWNTO 6)); -- 0..15
+
+      -- --- Overlay 1: white border (16 pixels thick) ---
+      IF (XCoordxD < to_unsigned(16, COORD_BW)) OR
+        (XCoordxD >= HS_DISPLAY_U - to_unsigned(16, COORD_BW)) OR
+        (YCoordxD < to_unsigned(16, COORD_BW)) OR
+        (YCoordxD >= VS_DISPLAY_U - to_unsigned(16, COORD_BW)) THEN
+
+        RedxSI <= (OTHERS => '1');
+        GreenxSI <= (OTHERS => '1');
+        BluexSI <= (OTHERS => '1');
+
+        -- --- Overlay 2: cyan crosshair at screen center ---
+      ELSIF (XCoordxD = to_unsigned(HS_DISPLAY / 2, COORD_BW)) OR
+        (YCoordxD = to_unsigned(VS_DISPLAY / 2, COORD_BW)) THEN
+
+        RedxSI <= (OTHERS => '0'); -- cyan: 0,1,1
+        GreenxSI <= (OTHERS => '1');
+        BluexSI <= (OTHERS => '1');
+      END IF;
+
     END IF;
   END PROCESS;
 

@@ -29,7 +29,7 @@ ENTITY vga_controller IS
     HSxSO : OUT STD_LOGIC;
     VSxSO : OUT STD_LOGIC;
 
-    -- Data/color output
+    -- Data/color output    
     RedxSO : OUT STD_LOGIC_VECTOR(COLOR_BW - 1 DOWNTO 0);
     GreenxSO : OUT STD_LOGIC_VECTOR(COLOR_BW - 1 DOWNTO 0);
     BluexSO : OUT STD_LOGIC_VECTOR(COLOR_BW - 1 DOWNTO 0)
@@ -116,8 +116,8 @@ BEGIN
   BEGIN
     IF (RSTxRI = '1') THEN
       -- Default idle values on reset
-      HSxSO <= '1';
-      VSxSO <= '1';
+      HSxSO <= '0';
+      VSxSO <= '0';
       XCoordxDO <= (OTHERS => '0');
       YCoordxDO <= (OTHERS => '0');
       RedxSO <= (OTHERS => '0');
