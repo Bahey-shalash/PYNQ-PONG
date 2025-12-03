@@ -177,7 +177,10 @@ BEGIN
   WEAxS <= "0";
   WrAddrAxD <= (OTHERS => '0');
   DINAxD <= (OTHERS => '0');
-  RdAddrBxD <= XCoordxD/4 + (YCoordxD/4) * 256;
+  RdAddrBxD <= STD_LOGIC_VECTOR(
+    resize(XCoordxD(COORD_BW - 1 DOWNTO 2), MEM_ADDR_BW) +
+    shift_left(resize(YCoordxD(COORD_BW - 1 DOWNTO 2), MEM_ADDR_BW), 8)
+    );
   RedxSI <= DOUTBxD(3 * COLOR_BW - 1 DOWNTO 2 * COLOR_BW);
   GreenxSI <= DOUTBxD(2 * COLOR_BW - 1 DOWNTO 1 * COLOR_BW);
   BluexSI <= DOUTBxD(1 * COLOR_BW - 1 DOWNTO 0 * COLOR_BW);
