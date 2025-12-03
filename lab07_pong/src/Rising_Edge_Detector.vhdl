@@ -23,13 +23,13 @@ BEGIN
         -- should've added default assigments
         IF (RSTxRI = '1') THEN
             ResxDP <= '0'; --(others => '0'); this is for vectors
-        ELSIF (CLKxCI'event AND CLKxCI = '1') THEN
+        ELSIF rising_edge(CLKxCI) THEN
             ResxDP <= ResxDN;
         END IF;
 
     END PROCESS;
 
-    PROCESS (ALL)-- because i used a process will that make that part sequencial?
+    PROCESS (ALL)
     BEGIN
         ResxDN <= PushxSI;
         EdgexSO <= ResxDN AND (NOT ResxDP);
