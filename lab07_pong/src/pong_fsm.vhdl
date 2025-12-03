@@ -67,11 +67,13 @@ BEGIN
   PROCESS (CLKxCI, RSTxRI)
   BEGIN
     IF (RSTxRI = '1') THEN
-      PLATECNTxDP  <= (OTHERS => '0');
+      PLATECNTxDP <= (OTHERS => '0');
       PONGSTATExDP <= STOPPED;
     ELSIF rising_edge(CLKxCI) THEN
-      PLATECNTxDP  <= PLATECNTxDN;
-      PONGSTATExDP <= PONGSTATExDN;
+      IF VSEdgexSI = '1' THEN
+        PLATECNTxDP <= PLATECNTxDN;
+        PONGSTATExDP <= PONGSTATExDN;
+      END IF;
     END IF;
   END PROCESS;
 
@@ -82,7 +84,7 @@ BEGIN
   BEGIN
     -- defaults: hold state and position
     PONGSTATExDN <= PONGSTATExDP;
-    PLATECNTxDN  <= PLATECNTxDP;
+    PLATECNTxDN <= PLATECNTxDP;
 
     CASE PONGSTATExDP IS
 
@@ -95,12 +97,12 @@ BEGIN
       WHEN STARTED =>
         -- Move plate right
         IF (RightxSI = '1' AND LeftxSI = '0' AND
-            PLATECNTxDP < to_unsigned(HS_DISPLAY - PLATE_WIDTH, COORD_BW)) THEN
+          PLATECNTxDP < to_unsigned(HS_DISPLAY - PLATE_WIDTH, COORD_BW)) THEN
           PLATECNTxDN <= PLATECNTxDP + to_unsigned(PLATE_STEP_X, COORD_BW);
 
-        -- Move plate left
+          -- Move plate left
         ELSIF (LeftxSI = '1' AND RightxSI = '0' AND
-               PLATECNTxDP > (OTHERS => '0')) THEN
+          PLATECNTxDP > (OTHERS => '0')) THEN
           PLATECNTxDN <= PLATECNTxDP - to_unsigned(PLATE_STEP_X, COORD_BW);
         END IF;
 
