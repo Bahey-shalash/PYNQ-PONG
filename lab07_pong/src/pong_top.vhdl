@@ -244,11 +244,10 @@ BEGIN
 
   -- Port B
   ENBxS <= '1';
-  RdAddrBxD <= ;
-  STD_LOGIC_VECTOR(
-  resize(XCoordxD(COORD_BW - 1 DOWNTO 2), MEM_ADDR_BW) +
-  shift_left(resize(YCoordxD(COORD_BW - 1 DOWNTO 2), MEM_ADDR_BW), 8)
-  );
+  RdAddrBxD <= STD_LOGIC_VECTOR(
+    resize(XCoordxD(COORD_BW - 1 DOWNTO 2), MEM_ADDR_BW) +
+    shift_left(resize(YCoordxD(COORD_BW - 1 DOWNTO 2), MEM_ADDR_BW), 8)
+    );
 
   BGRedxS <= DOUTBxD(3 * COLOR_BW - 1 DOWNTO 2 * COLOR_BW);
   BGGreenxS <= DOUTBxD(2 * COLOR_BW - 1 DOWNTO 1 * COLOR_BW);

@@ -61,36 +61,62 @@ ARCHITECTURE rtl OF pong_fsm IS
   --=============================================================================
 BEGIN
 
-  -- TODO: Implement your code here
+  -----------------------------------------------------------------------------
+  -- State & plate registers
+  -----------------------------------------------------------------------------
   PROCESS (CLKxCI, RSTxRI)
   BEGIN
     IF (RSTxRI = '1') THEN
-      PLATECNTxDP <= (OTHERS => '0');
+      PLATECNTxDP  <= (OTHERS => '0');
+      PONGSTATExDP <= STOPPED;
     ELSIF rising_edge(CLKxCI) THEN
-      PLATECNTxDP <= PLATECNTxDN;
-      PONGSTATExDP <= PONSTATExDN;
+      PLATECNTxDP  <= PLATECNTxDN;
+      PONGSTATExDP <= PONGSTATExDN;
     END IF;
   END PROCESS;
 
-  -- Game State Logic ==========================================================
-  CASE PONGSTATExDP IS
-    WHEN STOPPED =>
-      IF (LeftxSI = '1' AND RightxSI = '1') THEN
-        PONGSTATExDN <= STARTED;
-      ELSE
-        PONGSTATExDN <= STOPPED;
-      END IF;
-    WHEN STARTED =>
-      -- Plate Counter Logic =======================================================
-      -- If left pressed AND Coord > 0 | if right pressed and Coord < HS_DISPLAY
-      PLATECNTxDN <= PLATECNTxDP + 1 WHEN (RightxSI = '1' AND LeftxSI = '0' AND PLATECNTxDP < 1024) ELSE
-        PLATECNTxDP - 1 WHEN (LeftxSI = '1' AND RightxSI = '0' AND PLATECNTxDP > 0) ELSE
-        PLATECNTxDP;
+  -----------------------------------------------------------------------------
+  -- Next-state & next-plate logic (combinational)
+  -----------------------------------------------------------------------------
+  PROCESS (ALL)
+  BEGIN
+    -- defaults: hold state and position
+    PONGSTATExDN <= PONGSTATExDP;
+    PLATECNTxDN  <= PLATECNTxDP;
 
-      PlateXxDO <= PLATECNTxDP;
-      --===========================================================================
+    CASE PONGSTATExDP IS
 
-  END rtl;
-  --=============================================================================
-  -- ARCHITECTURE END
-  --=============================================================================
+      WHEN STOPPED =>
+        -- Start the game when both buttons are pressed
+        IF (LeftxSI = '1' AND RightxSI = '1') THEN
+          PONGSTATExDN <= STARTED;
+        END IF;
+
+      WHEN STARTED =>
+        -- Move plate right
+        IF (RightxSI = '1' AND LeftxSI = '0' AND
+            PLATECNTxDP < to_unsigned(HS_DISPLAY - PLATE_WIDTH, COORD_BW)) THEN
+          PLATECNTxDN <= PLATECNTxDP + to_unsigned(PLATE_STEP_X, COORD_BW);
+
+        -- Move plate left
+        ELSIF (LeftxSI = '1' AND RightxSI = '0' AND
+               PLATECNTxDP > (OTHERS => '0')) THEN
+          PLATECNTxDN <= PLATECNTxDP - to_unsigned(PLATE_STEP_X, COORD_BW);
+        END IF;
+
+    END CASE;
+  END PROCESS;
+
+  -----------------------------------------------------------------------------
+  -- Outputs
+  -----------------------------------------------------------------------------
+  PlateXxDO <= PLATECNTxDP;
+
+  -- TODO: placeholder keep ball fixed at (0,0)
+  BallXxDO <= (OTHERS => '0');
+  BallYxDO <= (OTHERS => '0');
+
+END rtl;
+--=============================================================================
+-- END ARCHITECTURE
+--=============================================================================
