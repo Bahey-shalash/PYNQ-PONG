@@ -177,7 +177,7 @@ BEGIN
   WEAxS <= "0";
   WrAddrAxD <= (OTHERS => '0');
   DINAxD <= (OTHERS => '0');
-  RdAddrBxD <= XCoordxD%4 + (YCoordxD%4) * 768;
+  RdAddrBxD <= XCoordxD/4 + (YCoordxD/4) * 256;
   RedxSI <= DOUTBxD(3 * COLOR_BW - 1 DOWNTO 2 * COLOR_BW);
   GreenxSI <= DOUTBxD(2 * COLOR_BW - 1 DOWNTO 1 * COLOR_BW);
   BluexSI <= DOUTBxD(1 * COLOR_BW - 1 DOWNTO 0 * COLOR_BW);
