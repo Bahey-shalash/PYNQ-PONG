@@ -89,6 +89,11 @@ ARCHITECTURE rtl OF pong_top IS
   CONSTANT PLATE_R : STD_LOGIC_VECTOR(COLOR_BW - 1 DOWNTO 0) := (OTHERS => '1'); -- 1111
   CONSTANT PLATE_G : STD_LOGIC_VECTOR(COLOR_BW - 1 DOWNTO 0) := (OTHERS => '0'); -- 0000
   CONSTANT PLATE_B : STD_LOGIC_VECTOR(COLOR_BW - 1 DOWNTO 0) := (OTHERS => '1'); -- 1111
+  
+  CONSTANT BALL_R : STD_LOGIC_VECTOR(COLOR_BW - 1 DOWNTO 0) := (OTHERS => '1');
+  CONSTANT BALL_G : STD_LOGIC_VECTOR(COLOR_BW - 1 DOWNTO 0) := (OTHERS => '1');
+  CONSTANT BALL_B : STD_LOGIC_VECTOR(COLOR_BW - 1 DOWNTO 0) := (OTHERS => '0'); -- Yellow-ish
+
 
   --=============================================================================
   -- COMPONENT DECLARATIONS
@@ -259,28 +264,46 @@ BEGIN
   BGBluexS  <= DOUTBxD(1 * COLOR_BW - 1 DOWNTO 0 * COLOR_BW);
 
   --=============================================================================
-  -- COLOR SELECTION: BACKGROUND + PLATE (MINIMAL TEST)
+  -- COLOR SELECTION: BACKGROUND + PLATE + BALL
   --=============================================================================
-  Plate_and_background : PROCESS (XCoordxD, YCoordxD,
-                                  BGRedxS, BGGreenxS, BGBluexS,
-                                  PlateXxD)
-  BEGIN
-    -- Default: show background
-    RedxS   <= BGRedxS;
-    GreenxS <= BGGreenxS;
-    BluexS  <= BGBluexS;
+Plate_ball_and_background : PROCESS (
+    XCoordxD, YCoordxD,
+    BGRedxS, BGGreenxS, BGBluexS,
+    PlateXxD, BallXxD, BallYxD )
+BEGIN
 
-    -- Plate rectangle at bottom of visible area
-    IF (XCoordxD >= PlateXxD AND
-        XCoordxD <  PlateXxD + to_unsigned(PLATE_WIDTH, COORD_BW) AND
-        YCoordxD >= VS_DISPLAY_U - to_unsigned(PLATE_HEIGHT, COORD_BW) AND
-        YCoordxD <  VS_DISPLAY_U) THEN
+  -- Default: show background
+  RedxS   <= BGRedxS;
+  GreenxS <= BGGreenxS;
+  BluexS  <= BGBluexS;
+
+  ---------------------------------------------------------------------------
+  -- Draw BALL (on top of background)
+  ---------------------------------------------------------------------------
+  IF (XCoordxD >= BallXxD AND
+      XCoordxD <  BallXxD + to_unsigned(BALL_WIDTH, COORD_BW) AND
+      YCoordxD >= BallYxD AND
+      YCoordxD <  BallYxD + to_unsigned(BALL_HEIGHT, COORD_BW)) THEN
+
+      RedxS   <= BALL_R;
+      GreenxS <= BALL_G;
+      BluexS  <= BALL_B;
+  END IF;
+
+  ---------------------------------------------------------------------------
+  -- Draw PLATE (on top of background)
+  ---------------------------------------------------------------------------
+  IF (XCoordxD >= PlateXxD AND
+      XCoordxD <  PlateXxD + to_unsigned(PLATE_WIDTH, COORD_BW) AND
+      YCoordxD >= VS_DISPLAY_U - to_unsigned(PLATE_HEIGHT, COORD_BW) AND
+      YCoordxD <  VS_DISPLAY_U) THEN
 
       RedxS   <= PLATE_R;
       GreenxS <= PLATE_G;
       BluexS  <= PLATE_B;
-    END IF;
-  END PROCESS Plate_and_background;
+  END IF;
+
+END PROCESS;
 
 END rtl;
 --=============================================================================

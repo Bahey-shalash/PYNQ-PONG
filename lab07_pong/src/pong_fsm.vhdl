@@ -51,75 +51,169 @@ END pong_fsm;
 ARCHITECTURE rtl OF pong_fsm IS
 
   TYPE PongFSM IS (STOPPED, STARTED);
-  -- TODO: Implement your code here
-  -- Plate ======================================================================
-  SIGNAL PLATECNTxDN, PLATECNTxDP : unsigned(COORD_BW - 1 DOWNTO 0);
-  -- Pong Game States ===========================================================
-  SIGNAL PONGSTATExDN, PONGSTATExDP : PongFSM;
-  --=============================================================================
-  -- ARCHITECTURE BEGIN
-  --=============================================================================
-BEGIN
 
-  -----------------------------------------------------------------------------
-  -- State & plate registers
-  -----------------------------------------------------------------------------
+  -- Plate registers
+  SIGNAL PLATECNTxDN, PLATECNTxDP : unsigned(COORD_BW - 1 DOWNTO 0);
+
+  -- Game state
+  SIGNAL PONGSTATExDN, PONGSTATExDP : PongFSM;
+
+  -- Ball position
+  SIGNAL BALLXxDN, BALLXxDP : unsigned(COORD_BW - 1 DOWNTO 0);
+  SIGNAL BALLYxDN, BALLYxDP : unsigned(COORD_BW - 1 DOWNTO 0);
+
+  -- Ball direction (0 = left/up, 1 = right/down)
+  SIGNAL BallDirX_DN, BallDirX_DP : STD_LOGIC;
+  SIGNAL BallDirY_DN, BallDirY_DP : STD_LOGIC;
+
+  -- Button sampling
+  SIGNAL LeftxBtn, RightxBtn : STD_LOGIC;
+
+BEGIN
+  ---------------------------------------------------------------------------
+  -- Sequential logic (registers update on VSEdge)
+  ---------------------------------------------------------------------------
   PROCESS (CLKxCI, RSTxRI)
   BEGIN
-    IF (RSTxRI = '1') THEN
-      PLATECNTxDP <= (OTHERS => '0');
+    IF RSTxRI = '1' THEN
+      -- Plate initial position (middle of the bottom)
+      PLATECNTxDP  <= to_unsigned(HS_DISPLAY/2 - PLATE_WIDTH/2, COORD_BW);
       PONGSTATExDP <= STOPPED;
+
+      -- Ball initial state (middle of the display)
+      BALLXxDP    <= to_unsigned(HS_DISPLAY/2, COORD_BW);
+      BALLYxDP    <= to_unsigned(VS_DISPLAY/2, COORD_BW);
+      BallDirX_DP <= '1'; -- right
+      BallDirY_DP <= '0'; -- up
+
     ELSIF rising_edge(CLKxCI) THEN
       IF VSEdgexSI = '1' THEN
-        PLATECNTxDP <= PLATECNTxDN;
+        -- sample buttons once per frame
+        LeftxBtn  <= LeftxSI;
+        RightxBtn <= RightxSI;
+
+        -- update registers
+        PLATECNTxDP  <= PLATECNTxDN;
         PONGSTATExDP <= PONGSTATExDN;
+
+        BALLXxDP    <= BALLXxDN;
+        BALLYxDP    <= BALLYxDN;
+        BallDirX_DP <= BallDirX_DN;
+        BallDirY_DP <= BallDirY_DN;
       END IF;
     END IF;
   END PROCESS;
 
-  -----------------------------------------------------------------------------
-  -- Next-state & next-plate logic (combinational)
-  -----------------------------------------------------------------------------
+  ---------------------------------------------------------------------------
+  -- Combinational next-state logic
+  ---------------------------------------------------------------------------
   PROCESS (ALL)
   BEGIN
-    -- defaults: hold state and position
+    -- defaults: hold everything
+    PLATECNTxDN  <= PLATECNTxDP;
     PONGSTATExDN <= PONGSTATExDP;
-    PLATECNTxDN <= PLATECNTxDP;
+
+    BALLXxDN    <= BALLXxDP;
+    BALLYxDN    <= BALLYxDP;
+    BallDirX_DN <= BallDirX_DP;
+    BallDirY_DN <= BallDirY_DP;
 
     CASE PONGSTATExDP IS
 
+      -----------------------------------------------------------------------
+      -- STOPPED ? waiting for both buttons
+      -----------------------------------------------------------------------
       WHEN STOPPED =>
-        -- Start the game when both buttons are pressed
-        IF (LeftxSI = '1' AND RightxSI = '1') THEN
+        -- Ball reset to center
+        BALLXxDN    <= to_unsigned(HS_DISPLAY/2, COORD_BW);
+        BALLYxDN    <= to_unsigned(VS_DISPLAY/2, COORD_BW);
+        BallDirX_DN <= '1'; -- right
+        BallDirY_DN <= '0'; -- up
+
+        IF LeftxBtn = '1' AND RightxBtn = '1' THEN
           PONGSTATExDN <= STARTED;
         END IF;
 
+      -----------------------------------------------------------------------
+      -- STARTED ? game running
+      -----------------------------------------------------------------------
       WHEN STARTED =>
-        -- Move plate right
-        IF (RightxSI = '1' AND LeftxSI = '0' AND
-          PLATECNTxDP < to_unsigned(HS_DISPLAY - PLATE_WIDTH, COORD_BW)) THEN
-          PLATECNTxDN <= PLATECNTxDP + to_unsigned(PLATE_STEP_X, COORD_BW);
 
-          -- Move plate left
-        ELSIF (LeftxSI = '1' AND RightxSI = '0' AND
-          PLATECNTxDP > to_unsigned(0, COORD_BW)) THEN
-          PLATECNTxDN <= PLATECNTxDP - to_unsigned(PLATE_STEP_X, COORD_BW);
+        ---------------------------------------------------------------------
+        -- Plate movement
+        ---------------------------------------------------------------------
+        IF RightxBtn = '1' AND LeftxBtn = '0' THEN
+          IF PLATECNTxDP + to_unsigned(PLATE_STEP_X, COORD_BW)
+               <= to_unsigned(HS_DISPLAY - PLATE_WIDTH, COORD_BW) THEN
+            PLATECNTxDN <= PLATECNTxDP + to_unsigned(PLATE_STEP_X, COORD_BW);
+          ELSE
+            PLATECNTxDN <= to_unsigned(HS_DISPLAY - PLATE_WIDTH, COORD_BW);
+          END IF;
+
+        ELSIF LeftxBtn = '1' AND RightxBtn = '0' THEN
+          IF PLATECNTxDP >= to_unsigned(PLATE_STEP_X, COORD_BW) THEN
+            PLATECNTxDN <= PLATECNTxDP - to_unsigned(PLATE_STEP_X, COORD_BW);
+          ELSE
+            PLATECNTxDN <= to_unsigned(0, COORD_BW);
+          END IF;
         END IF;
-        --hgv
+
+        ---------------------------------------------------------------------
+        -- 1) Decide direction changes based on *current* position (DP)
+        ---------------------------------------------------------------------
+
+        -- Left wall
+        IF BALLXxDP <= to_unsigned(0, COORD_BW) THEN
+          BallDirX_DN <= '1';  -- go right
+        -- Right wall
+        ELSIF BALLXxDP >= to_unsigned(HS_DISPLAY - BALL_WIDTH, COORD_BW) THEN
+         BallDirX_DN <= '0';  -- go left
+        -- Top wall
+        ELSIF BALLYxDP <= to_unsigned(0, COORD_BW) THEN
+          BallDirY_DN <= '1';  -- go down
+        -- Bottom wall - paddle or stop
+        ELSIF BALLYxDP >= to_unsigned(VS_DISPLAY - PLATE_HEIGHT - BALL_HEIGHT, COORD_BW) THEN
+
+          IF (BALLXxDP + to_unsigned(BALL_WIDTH, COORD_BW) >= PLATECNTxDP) AND
+             (BALLXxDP <= PLATECNTxDP + to_unsigned(PLATE_WIDTH, COORD_BW)) THEN
+            -- Hit paddle ? bounce up
+            BallDirY_DN <= '0';
+          ELSE
+            -- Missed paddle ? stop game
+            PONGSTATExDN <= STOPPED;
+          END IF;
+
+        END IF;
+        ---------------------------------------------------------------------
+        -- 2) Move ball once per frame using updated directions
+        ---------------------------------------------------------------------
+        -- X move
+        IF BallDirX_DN = '1' THEN
+          BALLXxDN <= BALLXxDP + to_unsigned(BALL_STEP_X, COORD_BW);
+        ELSE
+          BALLXxDN <= BALLXxDP - to_unsigned(BALL_STEP_X, COORD_BW);
+        END IF;
+
+        -- Y move
+        IF BallDirY_DN = '1' THEN
+          BALLYxDN <= BALLYxDP + to_unsigned(BALL_STEP_Y, COORD_BW);
+        ELSE
+          BALLYxDN <= BALLYxDP - to_unsigned(BALL_STEP_Y, COORD_BW);
+        END IF;
 
     END CASE;
   END PROCESS;
 
-  -----------------------------------------------------------------------------
-  -- Outputs
-  -----------------------------------------------------------------------------
+  ---------------------------------------------------------------------------
+  -- Outputs to top level
+  ---------------------------------------------------------------------------
   PlateXxDO <= PLATECNTxDP;
-
-  -- TODO: placeholder keep ball fixed at (0,0)
-  BallXxDO <= (OTHERS => '0');
-  BallYxDO <= (OTHERS => '0');
+  BallXxDO  <= BALLXxDP;
+  BallYxDO  <= BALLYxDP;
 
 END rtl;
+
+
 --=============================================================================
 -- END ARCHITECTURE
 --=============================================================================
