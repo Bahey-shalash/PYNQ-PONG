@@ -38,8 +38,9 @@ ENTITY vga_controller IS
     -- Timing output
     HSxSO : OUT STD_LOGIC;
     VSxSO : OUT STD_LOGIC;
-    ---VSEdgexSO : acts as the clock for the pong_fsm 
-    VSEdgexSO : OUT STD_LOGIC
+
+    -- Frame-tick: 1 cycle at start of frame
+    VSEdgexSO : OUT STD_LOGIC;
 
     -- Data/color output
     RedxSO : OUT STD_LOGIC_VECTOR(COLOR_BW - 1 DOWNTO 0);
@@ -104,7 +105,8 @@ BEGIN
     '1';
 
   VSEdgexSO <= '1'
-    WHEN (PixelX_xS = (OTHERS => '0') AND LineY_xS = (OTHERS => '0'))
+    WHEN (PixelX_xS = to_unsigned(0, COORD_BW) AND
+    LineY_xS = to_unsigned(0, COORD_BW))
     ELSE
     '0';
   -------------------------------------------------------------------------------

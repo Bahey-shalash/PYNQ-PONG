@@ -8,7 +8,7 @@ USE ieee.std_logic_1164.ALL;
 USE ieee.numeric_std.ALL;
 -- Packages
 LIBRARY work;
-USE work.pong_pkg.ALL;
+USE work.dsd_prj_pkg.ALL;
 
 --=============================================================================
 --
@@ -102,9 +102,10 @@ BEGIN
 
           -- Move plate left
         ELSIF (LeftxSI = '1' AND RightxSI = '0' AND
-          PLATECNTxDP > (OTHERS => '0')) THEN
+          PLATECNTxDP > to_unsigned(0, COORD_BW)) THEN
           PLATECNTxDN <= PLATECNTxDP - to_unsigned(PLATE_STEP_X, COORD_BW);
         END IF;
+        --hgv
 
     END CASE;
   END PROCESS;
