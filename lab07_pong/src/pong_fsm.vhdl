@@ -2,13 +2,13 @@
 -- @file pong_fsm.vhdl
 --=============================================================================
 -- Standard library
-library ieee;
+LIBRARY ieee;
 -- Standard packages
-use ieee.std_logic_1164.all;
-use ieee.numeric_std.all;
+USE ieee.std_logic_1164.ALL;
+USE ieee.numeric_std.ALL;
 -- Packages
-library work;
-use work.pong_pkg.all;
+LIBRARY work;
+USE work.pong_pkg.ALL;
 
 --=============================================================================
 --
@@ -22,44 +22,75 @@ use work.pong_pkg.all;
 --=============================================================================
 -- ENTITY DECLARATION FOR PONG_FSM
 --=============================================================================
-entity pong_fsm is
-  port (
-    CLKxCI : in std_logic;
-    RSTxRI : in std_logic;
+ENTITY pong_fsm IS
+  PORT (
+    CLKxCI : IN STD_LOGIC;
+    RSTxRI : IN STD_LOGIC;
 
     -- Controls from push buttons
-    LeftxSI  : in std_logic;
-    RightxSI : in std_logic;
+    LeftxSI : IN STD_LOGIC;
+    RightxSI : IN STD_LOGIC;
 
     -- Coordinate from VGA
-    VgaXxDI : in unsigned(COORD_BW - 1 downto 0);
-    VgaYxDI : in unsigned(COORD_BW - 1 downto 0);
+    VgaXxDI : IN unsigned(COORD_BW - 1 DOWNTO 0);
+    VgaYxDI : IN unsigned(COORD_BW - 1 DOWNTO 0);
 
     -- Signals from video interface to synchronize (HIGH for 1 CC, when vertical sync starts)
-    VSEdgexSI : in std_logic;
+    VSEdgexSI : IN STD_LOGIC;
 
     -- Ball and plate coordinates
-    BallXxDO  : out unsigned(COORD_BW - 1 downto 0);
-    BallYxDO  : out unsigned(COORD_BW - 1 downto 0);
-    PlateXxDO : out unsigned(COORD_BW - 1 downto 0)
+    BallXxDO : OUT unsigned(COORD_BW - 1 DOWNTO 0);
+    BallYxDO : OUT unsigned(COORD_BW - 1 DOWNTO 0);
+    PlateXxDO : OUT unsigned(COORD_BW - 1 DOWNTO 0)
   );
-end pong_fsm;
+END pong_fsm;
 
 --=============================================================================
 -- ARCHITECTURE DECLARATION
 --=============================================================================
-architecture rtl of pong_fsm is
+ARCHITECTURE rtl OF pong_fsm IS
 
--- TODO: Implement your code here
+  TYPE PongFSM IS (STOPPED, STARTED);
+  -- TODO: Implement your code here
+  -- Plate ======================================================================
+  SIGNAL PLATECNTxDN, PLATECNTxDP : unsigned(COORD_BW - 1 DOWNTO 0);
+  -- Pong Game States ===========================================================
+  SIGNAL PONGSTATExDN, PONGSTATExDP : PongFSM;
+  --=============================================================================
+  -- ARCHITECTURE BEGIN
+  --=============================================================================
+BEGIN
 
---=============================================================================
--- ARCHITECTURE BEGIN
---=============================================================================
-begin
+  -- TODO: Implement your code here
+  PROCESS (CLKxCI, RSTxRI)
+  BEGIN
+    IF (RSTxRI = '1') THEN
+      PLATECNTxDP <= (OTHERS => '0');
+    ELSIF rising_edge(CLKxCI) THEN
+      PLATECNTxDP <= PLATECNTxDN;
+      PONGSTATExDP <= PONSTATExDN;
+    END IF;
+  END PROCESS;
 
--- TODO: Implement your code here
+  -- Game State Logic ==========================================================
+  CASE PONGSTATExDP IS
+    WHEN STOPPED =>
+      IF (LeftxSI = '1' AND RightxSI = '1') THEN
+        PONGSTATExDN <= STARTED;
+      ELSE
+        PONGSTATExDN <= STOPPED;
+      END IF;
+    WHEN STARTED =>
+      -- Plate Counter Logic =======================================================
+      -- If left pressed AND Coord > 0 | if right pressed and Coord < HS_DISPLAY
+      PLATECNTxDN <= PLATECNTxDP + 1 WHEN (RightxSI = '1' AND LeftxSI = '0' AND PLATECNTxDP < 1024) ELSE
+        PLATECNTxDP - 1 WHEN (LeftxSI = '1' AND RightxSI = '0' AND PLATECNTxDP > 0) ELSE
+        PLATECNTxDP;
 
-end rtl;
---=============================================================================
--- ARCHITECTURE END
---=============================================================================
+      PlateXxDO <= PLATECNTxDP;
+      --===========================================================================
+
+  END rtl;
+  --=============================================================================
+  -- ARCHITECTURE END
+  --=============================================================================

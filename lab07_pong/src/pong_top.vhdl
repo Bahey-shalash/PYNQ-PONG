@@ -2,13 +2,13 @@
 -- @file pong_top.vhdl
 --=============================================================================
 -- Standard library
-library ieee;
+LIBRARY ieee;
 -- Standard packages
-use ieee.std_logic_1164.all;
-use ieee.numeric_std.all;
+USE ieee.std_logic_1164.ALL;
+USE ieee.numeric_std.ALL;
 -- Packages
-library work;
-use work.dsd_prj_pkg.all;
+LIBRARY work;
+USE work.dsd_prj_pkg.ALL;
 
 --=============================================================================
 --
@@ -22,235 +22,239 @@ use work.dsd_prj_pkg.all;
 --=============================================================================
 -- ENTITY DECLARATION FOR PONG_TOP
 --=============================================================================
-entity pong_top is
-  port (
-    CLK125xCI : in std_logic;
-    RSTxRI    : in std_logic;
+ENTITY pong_top IS
+  PORT (
+    CLK125xCI : IN STD_LOGIC;
+    RSTxRI : IN STD_LOGIC;
 
     -- Button inputs
-    LeftxSI  : in std_logic;
-    RightxSI : in std_logic;
+    LeftxSI : IN STD_LOGIC;
+    RightxSI : IN STD_LOGIC;
 
     -- Timing outputs
-    HSxSO : out std_logic;
-    VSxSO : out std_logic;
+    HSxSO : OUT STD_LOGIC;
+    VSxSO : OUT STD_LOGIC;
 
     -- Data/color output
-    RedxSO   : out std_logic_vector(COLOR_BW - 1 downto 0);
-    GreenxSO : out std_logic_vector(COLOR_BW - 1 downto 0);
-    BluexSO  : out std_logic_vector(COLOR_BW - 1 downto 0)
+    RedxSO : OUT STD_LOGIC_VECTOR(COLOR_BW - 1 DOWNTO 0);
+    GreenxSO : OUT STD_LOGIC_VECTOR(COLOR_BW - 1 DOWNTO 0);
+    BluexSO : OUT STD_LOGIC_VECTOR(COLOR_BW - 1 DOWNTO 0)
   );
-end pong_top;
+END pong_top;
 
 --=============================================================================
 -- ARCHITECTURE DECLARATION
 --=============================================================================
-architecture rtl of pong_top is
+ARCHITECTURE rtl OF pong_top IS
 
---=============================================================================
--- SIGNAL (COMBINATIONAL) DECLARATIONS
---=============================================================================;
+  --=============================================================================
+  -- SIGNAL (COMBINATIONAL) DECLARATIONS
+  --=============================================================================;
 
   -- clk_wiz_0
-  signal CLK75xC : std_logic;
+  SIGNAL CLK75xC : STD_LOGIC;
 
   -- blk_mem_gen_0
-  signal WrAddrAxD : std_logic_vector(MEM_ADDR_BW - 1 downto 0);
-  signal RdAddrBxD : std_logic_vector(MEM_ADDR_BW - 1 downto 0);
-  signal ENAxS     : std_logic;
-  signal WEAxS     : std_logic_vector(0 downto 0);
-  signal ENBxS     : std_logic;
-  signal DINAxD    : std_logic_vector(MEM_DATA_BW - 1 downto 0);
-  signal DOUTBxD   : std_logic_vector(MEM_DATA_BW - 1 downto 0);
+  SIGNAL WrAddrAxD : STD_LOGIC_VECTOR(MEM_ADDR_BW - 1 DOWNTO 0);
+  SIGNAL RdAddrBxD : STD_LOGIC_VECTOR(MEM_ADDR_BW - 1 DOWNTO 0);
+  SIGNAL ENAxS : STD_LOGIC;
+  SIGNAL WEAxS : STD_LOGIC_VECTOR(0 DOWNTO 0);
+  SIGNAL ENBxS : STD_LOGIC;
+  SIGNAL DINAxD : STD_LOGIC_VECTOR(MEM_DATA_BW - 1 DOWNTO 0);
+  SIGNAL DOUTBxD : STD_LOGIC_VECTOR(MEM_DATA_BW - 1 DOWNTO 0);
 
-  signal BGRedxS   : std_logic_vector(COLOR_BW - 1 downto 0); -- Background colors from the memory
-  signal BGGreenxS : std_logic_vector(COLOR_BW - 1 downto 0);
-  signal BGBluexS  : std_logic_vector(COLOR_BW - 1 downto 0);
+  SIGNAL BGRedxS : STD_LOGIC_VECTOR(COLOR_BW - 1 DOWNTO 0); -- Background colors from the memory
+  SIGNAL BGGreenxS : STD_LOGIC_VECTOR(COLOR_BW - 1 DOWNTO 0);
+  SIGNAL BGBluexS : STD_LOGIC_VECTOR(COLOR_BW - 1 DOWNTO 0);
 
   -- vga_controller
-  signal RedxS   : std_logic_vector(COLOR_BW - 1 downto 0); -- Color to VGA controller
-  signal GreenxS : std_logic_vector(COLOR_BW - 1 downto 0);
-  signal BluexS  : std_logic_vector(COLOR_BW - 1 downto 0);
+  SIGNAL RedxS : STD_LOGIC_VECTOR(COLOR_BW - 1 DOWNTO 0); -- Color to VGA controller
+  SIGNAL GreenxS : STD_LOGIC_VECTOR(COLOR_BW - 1 DOWNTO 0);
+  SIGNAL BluexS : STD_LOGIC_VECTOR(COLOR_BW - 1 DOWNTO 0);
 
-  signal XCoordxD : unsigned(COORD_BW - 1 downto 0); -- Coordinates from VGA controller
-  signal YCoordxD : unsigned(COORD_BW - 1 downto 0);
+  SIGNAL XCoordxD : unsigned(COORD_BW - 1 DOWNTO 0); -- Coordinates from VGA controller
+  SIGNAL YCoordxD : unsigned(COORD_BW - 1 DOWNTO 0);
 
-  signal VSEdgexS : std_logic; -- If 1, row counter resets (new frame). HIGH for 1 CC, when vertical sync starts)
+  SIGNAL VSEdgexS : STD_LOGIC; -- If 1, row counter resets (new frame). HIGH for 1 CC, when vertical sync starts)
 
   -- pong_fsm
-  signal BallXxD  : unsigned(COORD_BW - 1 downto 0); -- Coordinates of ball and plate
-  signal BallYxD  : unsigned(COORD_BW - 1 downto 0);
-  signal PlateXxD : unsigned(COORD_BW - 1 downto 0);
+  SIGNAL BallXxD : unsigned(COORD_BW - 1 DOWNTO 0); -- Coordinates of ball and plate
+  SIGNAL BallYxD : unsigned(COORD_BW - 1 DOWNTO 0);
+  SIGNAL PlateXxD : unsigned(COORD_BW - 1 DOWNTO 0);
 
-  signal DrawBallxS  : std_logic; -- If 1, draw the ball
-  signal DrawPlatexS : std_logic; -- If 1, draw the plate
+  SIGNAL DrawBallxS : STD_LOGIC; -- If 1, draw the ball
+  SIGNAL DrawPlatexS : STD_LOGIC; -- If 1, draw the plate
 
---=============================================================================
--- COMPONENT DECLARATIONS
---=============================================================================
-  component clk_wiz_0 is
-    port (
-      clk_out1 : out std_logic;
-      reset    : in  std_logic;
-      locked   : out std_logic;
-      clk_in1  : in  std_logic
+  --=============================================================================
+  -- COMPONENT DECLARATIONS
+  --=============================================================================
+  COMPONENT clk_wiz_0 IS
+    PORT (
+      clk_out1 : OUT STD_LOGIC;
+      reset : IN STD_LOGIC;
+      locked : OUT STD_LOGIC;
+      clk_in1 : IN STD_LOGIC
     );
-  end component clk_wiz_0;
+  END COMPONENT clk_wiz_0;
 
-  component blk_mem_gen_0
-    port (
-      clka  : in std_logic;
-      ena   : in std_logic;
-      wea   : in std_logic_vector(0 downto 0);
-      addra : in std_logic_vector(15 downto 0);
-      dina  : in std_logic_vector(11 downto 0);
+  COMPONENT blk_mem_gen_0
+    PORT (
+      clka : IN STD_LOGIC;
+      ena : IN STD_LOGIC;
+      wea : IN STD_LOGIC_VECTOR(0 DOWNTO 0);
+      addra : IN STD_LOGIC_VECTOR(15 DOWNTO 0);
+      dina : IN STD_LOGIC_VECTOR(11 DOWNTO 0);
 
-      clkb  : in std_logic;
-      enb   : in std_logic;
-      addrb : in std_logic_vector(15 downto 0);
-      doutb : out std_logic_vector(11 downto 0)
+      clkb : IN STD_LOGIC;
+      enb : IN STD_LOGIC;
+      addrb : IN STD_LOGIC_VECTOR(15 DOWNTO 0);
+      doutb : OUT STD_LOGIC_VECTOR(11 DOWNTO 0)
     );
-  end component;
+  END COMPONENT;
 
-  component vga_controller is
-    port (
-      CLKxCI : in std_logic;
-      RSTxRI : in std_logic;
+  COMPONENT vga_controller IS
+    PORT (
+      CLKxCI : IN STD_LOGIC;
+      RSTxRI : IN STD_LOGIC;
 
       -- Data/color input
-      RedxSI   : in std_logic_vector(COLOR_BW - 1 downto 0);
-      GreenxSI : in std_logic_vector(COLOR_BW - 1 downto 0);
-      BluexSI  : in std_logic_vector(COLOR_BW - 1 downto 0);
+      RedxSI : IN STD_LOGIC_VECTOR(COLOR_BW - 1 DOWNTO 0);
+      GreenxSI : IN STD_LOGIC_VECTOR(COLOR_BW - 1 DOWNTO 0);
+      BluexSI : IN STD_LOGIC_VECTOR(COLOR_BW - 1 DOWNTO 0);
 
       -- Coordinate output
-      XCoordxDO : out unsigned(COORD_BW - 1 downto 0);
-      YCoordxDO : out unsigned(COORD_BW - 1 downto 0);
+      XCoordxDO : OUT unsigned(COORD_BW - 1 DOWNTO 0);
+      YCoordxDO : OUT unsigned(COORD_BW - 1 DOWNTO 0);
 
       -- Timing output
-      HSxSO : out std_logic;
-      VSxSO : out std_logic;
+      HSxSO : OUT STD_LOGIC;
+      VSxSO : OUT STD_LOGIC;
 
-      VSEdgexSO : out std_logic;
+      VSEdgexSO : OUT STD_LOGIC;
 
       -- Data/color output
-      RedxSO   : out std_logic_vector(COLOR_BW - 1 downto 0);
-      GreenxSO : out std_logic_vector(COLOR_BW - 1 downto 0);
-      BluexSO  : out std_logic_vector(COLOR_BW - 1 downto 0)
+      RedxSO : OUT STD_LOGIC_VECTOR(COLOR_BW - 1 DOWNTO 0);
+      GreenxSO : OUT STD_LOGIC_VECTOR(COLOR_BW - 1 DOWNTO 0);
+      BluexSO : OUT STD_LOGIC_VECTOR(COLOR_BW - 1 DOWNTO 0)
     );
-  end component vga_controller;
+  END COMPONENT vga_controller;
 
-  component pong_fsm is
-    port (
-      CLKxCI : in std_logic;
-      RSTxRI : in std_logic;
+  COMPONENT pong_fsm IS
+    PORT (
+      CLKxCI : IN STD_LOGIC;
+      RSTxRI : IN STD_LOGIC;
 
       -- Controls from push buttons
-      LeftxSI  : in std_logic;
-      RightxSI : in std_logic;
+      LeftxSI : IN STD_LOGIC;
+      RightxSI : IN STD_LOGIC;
 
       -- Coordinate from VGA
-      VgaXxDI : in unsigned(COORD_BW - 1 downto 0);
-      VgaYxDI : in unsigned(COORD_BW - 1 downto 0);
+      VgaXxDI : IN unsigned(COORD_BW - 1 DOWNTO 0);
+      VgaYxDI : IN unsigned(COORD_BW - 1 DOWNTO 0);
 
       -- Signals from video interface to synchronize (HIGH for 1 CC, when vertical sync starts)
-      VSEdgexSI : in std_logic;
+      VSEdgexSI : IN STD_LOGIC;
 
       -- Ball and plate coordinates
-      BallXxDO  : out unsigned(COORD_BW - 1 downto 0);
-      BallYxDO  : out unsigned(COORD_BW - 1 downto 0);
-      PlateXxDO : out unsigned(COORD_BW - 1 downto 0)
+      BallXxDO : OUT unsigned(COORD_BW - 1 DOWNTO 0);
+      BallYxDO : OUT unsigned(COORD_BW - 1 DOWNTO 0);
+      PlateXxDO : OUT unsigned(COORD_BW - 1 DOWNTO 0)
     );
-  end component pong_fsm;
+  END COMPONENT pong_fsm;
 
---=============================================================================
--- ARCHITECTURE BEGIN
---=============================================================================
-begin
+  --=============================================================================
+  -- ARCHITECTURE BEGIN
+  --=============================================================================
+BEGIN
 
---=============================================================================
--- COMPONENT INSTANTIATIONS
---=============================================================================
+  --=============================================================================
+  -- COMPONENT INSTANTIATIONS
+  --=============================================================================
   i_clk_wiz_0 : clk_wiz_0
-    port map (
-      clk_out1 => CLK75xC,
-      reset    => RSTxRI,
-      locked   => open,
-      clk_in1  => CLK125xCI
-    );
+  PORT MAP(
+    clk_out1 => CLK75xC,
+    reset => RSTxRI,
+    locked => OPEN,
+    clk_in1 => CLK125xCI
+  );
 
   i_blk_mem_gen_0 : blk_mem_gen_0
-    port map (
-      clka  => CLK75xC,
-      ena   => ENAxS,
-      wea   => WEAxS,
-      addra => WrAddrAxD,
-      dina  => DINAxD,
+  PORT MAP(
+    clka => CLK75xC,
+    ena => ENAxS,
+    wea => WEAxS,
+    addra => WrAddrAxD,
+    dina => DINAxD,
 
-      clkb  => CLK75xC,
-      enb   => ENBxS,
-      addrb => RdAddrBxD,
-      doutb => DOUTBxD
-    );
+    clkb => CLK75xC,
+    enb => ENBxS,
+    addrb => RdAddrBxD,
+    doutb => DOUTBxD
+  );
 
-  i_vga_controller: vga_controller
-    port map (
-      CLKxCI => CLK75xC,
-      RSTxRI => RSTxRI,
+  i_vga_controller : vga_controller
+  PORT MAP(
+    CLKxCI => CLK75xC,
+    RSTxRI => RSTxRI,
 
-      RedxSI   => RedxS,
-      GreenxSI => GreenxS,
-      BluexSI  => BluexS,
+    RedxSI => RedxS,
+    GreenxSI => GreenxS,
+    BluexSI => BluexS,
 
-      HSxSO => HSxSO,
-      VSxSO => VSxSO,
+    HSxSO => HSxSO,
+    VSxSO => VSxSO,
 
-      VSEdgexSO => VSEdgexS,
+    VSEdgexSO => VSEdgexS,
 
-      XCoordxDO => XCoordxD,
-      YCoordxDO => YCoordxD,
+    XCoordxDO => XCoordxD,
+    YCoordxDO => YCoordxD,
 
-      RedxSO   => RedxSO,
-      GreenxSO => GreenxSO,
-      BluexSO  => BluexSO
-    );
+    RedxSO => RedxSO,
+    GreenxSO => GreenxSO,
+    BluexSO => BluexSO
+  );
 
   i_pong_fsm : pong_fsm
-    port map (
-      CLKxCI => CLK75xC,
-      RSTxRI => RSTxRI,
+  PORT MAP(
+    CLKxCI => CLK75xC,
+    RSTxRI => RSTxRI,
 
-      RightxSI => RightxSI,
-      LeftxSI  => LeftxSI,
+    RightxSI => RightxSI,
+    LeftxSI => LeftxSI,
 
-      VgaXxDI => XCoordxD,
-      VgaYxDI => YCoordxD,
+    VgaXxDI => XCoordxD,
+    VgaYxDI => YCoordxD,
 
-      VSEdgexSI => VSEdgexS,
+    VSEdgexSI => VSEdgexS,
 
-      BallXxDO  => BallXxD,
-      BallYxDO  => BallYxD,
-      PlateXxDO => PlateXxD
-    );
+    BallXxDO => BallXxD,
+    BallYxDO => BallYxD,
+    PlateXxDO => PlateXxD
+  );
 
---=============================================================================
--- MEMORY SIGNAL MAPPING
---=============================================================================
+  --=============================================================================
+  -- MEMORY SIGNAL MAPPING
+  --=============================================================================
 
   -- Port A
-  ENAxS     <= '0';
-  WEAxS     <= "0";
-  WrAddrAxD <= (others => '0');
-  DINAxD    <= (others => '0');
+  ENAxS <= '0';
+  WEAxS <= "0";
+  WrAddrAxD <= (OTHERS => '0');
+  DINAxD <= (OTHERS => '0');
 
   -- Port B
-  ENBxS     <= '1';
-  RdAddrBxD <= ; -- TODO: Map the X and Y coordinates to the address of the memory
+  ENBxS <= '1';
+  RdAddrBxD <= ;
+  STD_LOGIC_VECTOR(
+  resize(XCoordxD(COORD_BW - 1 DOWNTO 2), MEM_ADDR_BW) +
+  shift_left(resize(YCoordxD(COORD_BW - 1 DOWNTO 2), MEM_ADDR_BW), 8)
+  );
 
-  BGRedxS   <= DOUTBxD(3 * COLOR_BW - 1 downto 2 * COLOR_BW);
-  BGGreenxS <= DOUTBxD(2 * COLOR_BW - 1 downto 1 * COLOR_BW);
-  BGBluexS  <= DOUTBxD(1 * COLOR_BW - 1 downto 0 * COLOR_BW);
+  BGRedxS <= DOUTBxD(3 * COLOR_BW - 1 DOWNTO 2 * COLOR_BW);
+  BGGreenxS <= DOUTBxD(2 * COLOR_BW - 1 DOWNTO 1 * COLOR_BW);
+  BGBluexS <= DOUTBxD(1 * COLOR_BW - 1 DOWNTO 0 * COLOR_BW);
 
-end rtl;
+END rtl;
 --=============================================================================
 -- ARCHITECTURE END
 --=============================================================================
