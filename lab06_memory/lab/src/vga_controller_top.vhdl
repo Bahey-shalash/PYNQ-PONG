@@ -2,13 +2,13 @@
 -- @file vga_controller_top.vhdl
 --=============================================================================
 -- Standard library
-library ieee;
+LIBRARY ieee;
 -- Standard packages
-use ieee.std_logic_1164.all;
-use ieee.numeric_std.all;
+USE ieee.std_logic_1164.ALL;
+USE ieee.numeric_std.ALL;
 -- Packages
-library work;
-use work.dsd_prj_pkg.all;
+LIBRARY work;
+USE work.dsd_prj_pkg.ALL;
 
 --=============================================================================
 --
@@ -21,169 +21,168 @@ use work.dsd_prj_pkg.all;
 --=============================================================================
 -- ENTITY DECLARATION FOR VGA_CONTROLLER_TOP
 --=============================================================================
-entity vga_controller_top is
-  port (
-    CLK125xCI : in std_logic;
-    RSTxRI    : in std_logic;
+ENTITY vga_controller_top IS
+  PORT (
+    CLK125xCI : IN STD_LOGIC;
+    RSTxRI : IN STD_LOGIC;
 
     -- Timing outputs
-    HSxSO : out std_logic;
-    VSxSO : out std_logic;
+    HSxSO : OUT STD_LOGIC;
+    VSxSO : OUT STD_LOGIC;
 
     -- Data/color output
-    RedxSO   : out std_logic_vector(COLOR_BW - 1 downto 0);
-    GreenxSO : out std_logic_vector(COLOR_BW - 1 downto 0);
-    BluexSO  : out std_logic_vector(COLOR_BW - 1 downto 0)
+    RedxSO : OUT STD_LOGIC_VECTOR(COLOR_BW - 1 DOWNTO 0);
+    GreenxSO : OUT STD_LOGIC_VECTOR(COLOR_BW - 1 DOWNTO 0);
+    BluexSO : OUT STD_LOGIC_VECTOR(COLOR_BW - 1 DOWNTO 0)
   );
-end vga_controller_top;
+END vga_controller_top;
 
 --=============================================================================
 -- ARCHITECTURE DECLARATION
 --=============================================================================
-architecture rtl of vga_controller_top is
+ARCHITECTURE rtl OF vga_controller_top IS
 
---=============================================================================
--- SIGNAL (COMBINATIONAL) DECLARATIONS
---=============================================================================;
+  --=============================================================================
+  -- SIGNAL (COMBINATIONAL) DECLARATIONS
+  --=============================================================================;
 
   -- clk_wiz_0
-  signal CLK75xC : std_logic;
+  SIGNAL CLK75xC : STD_LOGIC;
 
   -- blk_mem_gen_0
-  signal WrAddrAxD : std_logic_vector(MEM_ADDR_BW - 1 downto 0);
-  signal RdAddrBxD : std_logic_vector(MEM_ADDR_BW - 1 downto 0);
-  signal ENAxS     : std_logic;
-  signal WEAxS     : std_logic_vector(0 downto 0);
-  signal ENBxS     : std_logic;
-  signal DINAxD    : std_logic_vector(MEM_DATA_BW - 1 downto 0);
-  signal DOUTBxD   : std_logic_vector(MEM_DATA_BW - 1 downto 0);
+  SIGNAL WrAddrAxD : STD_LOGIC_VECTOR(MEM_ADDR_BW - 1 DOWNTO 0);
+  SIGNAL RdAddrBxD : STD_LOGIC_VECTOR(MEM_ADDR_BW - 1 DOWNTO 0);
+  SIGNAL ENAxS : STD_LOGIC;
+  SIGNAL WEAxS : STD_LOGIC_VECTOR(0 DOWNTO 0);
+  SIGNAL ENBxS : STD_LOGIC;
+  SIGNAL DINAxD : STD_LOGIC_VECTOR(MEM_DATA_BW - 1 DOWNTO 0);
+  SIGNAL DOUTBxD : STD_LOGIC_VECTOR(MEM_DATA_BW - 1 DOWNTO 0);
 
   -- vga_controller
-  signal RedxSI   : std_logic_vector(COLOR_BW - 1 downto 0);
-  signal GreenxSI : std_logic_vector(COLOR_BW - 1 downto 0);
-  signal BluexSI  : std_logic_vector(COLOR_BW - 1 downto 0);
+  SIGNAL RedxSI : STD_LOGIC_VECTOR(COLOR_BW - 1 DOWNTO 0);
+  SIGNAL GreenxSI : STD_LOGIC_VECTOR(COLOR_BW - 1 DOWNTO 0);
+  SIGNAL BluexSI : STD_LOGIC_VECTOR(COLOR_BW - 1 DOWNTO 0);
 
-  signal XCoordxD : unsigned(COORD_BW - 1 downto 0);
-  signal YCoordxD : unsigned(COORD_BW - 1 downto 0);
+  SIGNAL XCoordxD : unsigned(COORD_BW - 1 DOWNTO 0);
+  SIGNAL YCoordxD : unsigned(COORD_BW - 1 DOWNTO 0);
 
---=============================================================================
--- COMPONENT DECLARATIONS
---=============================================================================
-  component clk_wiz_0 is
-    port (
-      clk_out1 : out std_logic;
-      reset    : in  std_logic;
-      locked   : out std_logic;
-      clk_in1  : in  std_logic
+  --=============================================================================
+  -- COMPONENT DECLARATIONS
+  --=============================================================================
+  COMPONENT clk_wiz_0 IS
+    PORT (
+      clk_out1 : OUT STD_LOGIC;
+      reset : IN STD_LOGIC;
+      locked : OUT STD_LOGIC;
+      clk_in1 : IN STD_LOGIC
     );
-  end component clk_wiz_0;
+  END COMPONENT clk_wiz_0;
 
-  component blk_mem_gen_0
-    port (
-      clka  : in std_logic;
-      ena   : in std_logic;
-      wea   : in std_logic_vector(0 downto 0);
-      addra : in std_logic_vector(15 downto 0);
-      dina  : in std_logic_vector(11 downto 0);
+  COMPONENT blk_mem_gen_0
+    PORT (
+      clka : IN STD_LOGIC;
+      ena : IN STD_LOGIC;
+      wea : IN STD_LOGIC_VECTOR(0 DOWNTO 0);
+      addra : IN STD_LOGIC_VECTOR(15 DOWNTO 0);
+      dina : IN STD_LOGIC_VECTOR(11 DOWNTO 0);
 
-      clkb  : in std_logic;
-      enb   : in std_logic;
-      addrb : in std_logic_vector(15 downto 0);
-      doutb : out std_logic_vector(11 downto 0)
+      clkb : IN STD_LOGIC;
+      enb : IN STD_LOGIC;
+      addrb : IN STD_LOGIC_VECTOR(15 DOWNTO 0);
+      doutb : OUT STD_LOGIC_VECTOR(11 DOWNTO 0)
     );
-  end component;
+  END COMPONENT;
 
-  component vga_controller is
-    port (
-      CLKxCI : in std_logic;
-      RSTxRI : in std_logic;
+  COMPONENT vga_controller IS
+    PORT (
+      CLKxCI : IN STD_LOGIC;
+      RSTxRI : IN STD_LOGIC;
 
       -- Data/color input
-      RedxSI   : in std_logic_vector(COLOR_BW - 1 downto 0);
-      GreenxSI : in std_logic_vector(COLOR_BW - 1 downto 0);
-      BluexSI  : in std_logic_vector(COLOR_BW - 1 downto 0);
+      RedxSI : IN STD_LOGIC_VECTOR(COLOR_BW - 1 DOWNTO 0);
+      GreenxSI : IN STD_LOGIC_VECTOR(COLOR_BW - 1 DOWNTO 0);
+      BluexSI : IN STD_LOGIC_VECTOR(COLOR_BW - 1 DOWNTO 0);
 
       -- Coordinate output
-      XCoordxDO : out unsigned(COORD_BW - 1 downto 0);
-      YCoordxDO : out unsigned(COORD_BW - 1 downto 0);
+      XCoordxDO : OUT unsigned(COORD_BW - 1 DOWNTO 0);
+      YCoordxDO : OUT unsigned(COORD_BW - 1 DOWNTO 0);
 
       -- Timing output
-      HSxSO : out std_logic;
-      VSxSO : out std_logic;
+      HSxSO : OUT STD_LOGIC;
+      VSxSO : OUT STD_LOGIC;
 
       -- Data/color output
-      RedxSO   : out std_logic_vector(COLOR_BW - 1 downto 0);
-      GreenxSO : out std_logic_vector(COLOR_BW - 1 downto 0);
-      BluexSO  : out std_logic_vector(COLOR_BW - 1 downto 0)
+      RedxSO : OUT STD_LOGIC_VECTOR(COLOR_BW - 1 DOWNTO 0);
+      GreenxSO : OUT STD_LOGIC_VECTOR(COLOR_BW - 1 DOWNTO 0);
+      BluexSO : OUT STD_LOGIC_VECTOR(COLOR_BW - 1 DOWNTO 0)
     );
-  end component vga_controller;
+  END COMPONENT vga_controller;
 
---=============================================================================
--- ARCHITECTURE BEGIN
---=============================================================================
-begin
+  --=============================================================================
+  -- ARCHITECTURE BEGIN
+  --=============================================================================
+BEGIN
 
---=============================================================================
--- COMPONENT INSTANTIATIONS
---=============================================================================
+  --=============================================================================
+  -- COMPONENT INSTANTIATIONS
+  --=============================================================================
   i_clk_wiz_0 : clk_wiz_0
-    port map (
-      clk_out1 => CLK75xC,
-      reset    => RSTxRI,
-      locked   => open,
-      clk_in1  => CLK125xCI
-    );
+  PORT MAP(
+    clk_out1 => CLK75xC,
+    reset => RSTxRI,
+    locked => OPEN,
+    clk_in1 => CLK125xCI
+  );
 
   i_blk_mem_gen_0 : blk_mem_gen_0
-    port map (
-      clka  => CLK75xC,
-      ena   => ENAxS,
-      wea   => WEAxS,
-      addra => WrAddrAxD,
-      dina  => DINAxD,
+  PORT MAP(
+    clka => CLK75xC,
+    ena => ENAxS,
+    wea => WEAxS,
+    addra => WrAddrAxD,
+    dina => DINAxD,
 
-      clkb  => CLK75xC,
-      enb   => ENBxS,
-      addrb => RdAddrBxD,
-      doutb => DOUTBxD
-    );
+    clkb => CLK75xC,
+    enb => ENBxS,
+    addrb => RdAddrBxD,
+    doutb => DOUTBxD
+  );
 
-  i_vga_controller: vga_controller
-    port map (
-      CLKxCI => CLK75xC,
-      RSTxRI => RSTxRI,
+  i_vga_controller : vga_controller
+  PORT MAP(
+    CLKxCI => CLK75xC,
+    RSTxRI => RSTxRI,
 
-      RedxSI   => RedxSI,
-      GreenxSI => GreenxSI,
-      BluexSI  => BluexSI,
+    RedxSI => RedxSI,
+    GreenxSI => GreenxSI,
+    BluexSI => BluexSI,
 
-      HSxSO => HSxSO,
-      VSxSO => VSxSO,
+    HSxSO => HSxSO,
+    VSxSO => VSxSO,
 
-      XCoordxDO => XCoordxD,
-      YCoordxDO => YCoordxD,
+    XCoordxDO => XCoordxD,
+    YCoordxDO => YCoordxD,
 
-      RedxSO   => RedxSO,
-      GreenxSO => GreenxSO,
-      BluexSO  => BluexSO
-    );
+    RedxSO => RedxSO,
+    GreenxSO => GreenxSO,
+    BluexSO => BluexSO
+  );
 
---=============================================================================
--- SIGNAL MAPPING
---=============================================================================
+  --=============================================================================
+  -- SIGNAL MAPPING
+  --=============================================================================
 
-  ENAxS     <= '0';
-  ENBxS     <= '1';
-  WEAxS     <= "0";
-  WrAddrAxD <= (others => '0');
-  DINAxD    <= (others => '0');
-  RdAddrBxD <= ; -- TODO: Map the X and Y coordinates to the address of the memory
+  ENAxS <= '0';
+  ENBxS <= '1';
+  WEAxS <= "0";
+  WrAddrAxD <= (OTHERS => '0');
+  DINAxD <= (OTHERS => '0');
+  RdAddrBxD <= XCoordxD%4 + (YCoordxD%4) * 768;
+  RedxSI <= DOUTBxD(3 * COLOR_BW - 1 DOWNTO 2 * COLOR_BW);
+  GreenxSI <= DOUTBxD(2 * COLOR_BW - 1 DOWNTO 1 * COLOR_BW);
+  BluexSI <= DOUTBxD(1 * COLOR_BW - 1 DOWNTO 0 * COLOR_BW);
 
-  RedxSI   <= DOUTBxD(3 * COLOR_BW - 1 downto 2 * COLOR_BW);
-  GreenxSI <= DOUTBxD(2 * COLOR_BW - 1 downto 1 * COLOR_BW);
-  BluexSI  <= DOUTBxD(1 * COLOR_BW - 1 downto 0 * COLOR_BW);
-
-end rtl;
+END rtl;
 --=============================================================================
 -- ARCHITECTURE END
 --=============================================================================
