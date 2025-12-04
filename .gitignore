@@ -62,11 +62,14 @@ Thumbs.db
 *.ltx
 *.conf
 *tcl
-#everything under work_lab05_vga folder
-work_lab05_vga/
-#everything under work_lab06_memory folder
-work_lab06_memory/
-#everything under work_lab07_pong folder
-work_lab07_pong/
-#everything under lab08_mandelbrot folder
-work_lab08_mandelbrot/
+# Lab 5
+lab05_vga/work_lab05_vga/*
+
+# Lab 6
+lab06_memory/lab/work_lab06_memory/*
+
+# Lab 7
+lab07_pong/work_lab07_pong/*
+
+# Lab 8 (same structure?)
+lab08_mandelbrot/work_lab08_mandelbrot/*
