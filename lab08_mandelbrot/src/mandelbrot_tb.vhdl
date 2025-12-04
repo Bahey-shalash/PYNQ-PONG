@@ -2,15 +2,15 @@
 -- @file mandelbrot_tb.vhdl
 --=============================================================================
 -- Standard library
-library ieee;
-library std;
+LIBRARY ieee;
+LIBRARY std;
 -- Standard packages
-use std.env.all;
-use ieee.std_logic_1164.all;
-use ieee.numeric_std.all;
+USE std.env.ALL;
+USE ieee.std_logic_1164.ALL;
+USE ieee.numeric_std.ALL;
 -- Packages
-library work;
-use work.dsd_prj_pkg.all;
+LIBRARY work;
+USE work.dsd_prj_pkg.ALL;
 
 --=============================================================================
 --
@@ -23,125 +23,125 @@ use work.dsd_prj_pkg.all;
 --=============================================================================
 -- ENTITY DECLARATION FOR MANDELBROT_TB
 --=============================================================================
-entity mandelbrot_tb is
-end entity mandelbrot_tb;
+ENTITY mandelbrot_tb IS
+END ENTITY mandelbrot_tb;
 
 --=============================================================================
 -- ARCHITECTURE DECLARATION
 --===========================================================================
-architecture rtl of mandelbrot_tb is
+ARCHITECTURE rtl OF mandelbrot_tb IS
 
---=============================================================================
--- TYPE AND CONSTANT DECLARATIONS
---=============================================================================
+  --=============================================================================
+  -- TYPE AND CONSTANT DECLARATIONS
+  --=============================================================================
 
-  type int_file is file of integer;
+  TYPE int_file IS FILE OF INTEGER;
 
-  constant CLK_HIGH : time := 4 ns;
-  constant CLK_LOW  : time := 4 ns;
-  constant CLK_PER  : time := CLK_LOW + CLK_HIGH;
-  constant CLK_STIM : time := 1 ns;
+  CONSTANT CLK_HIGH : TIME := 4 ns;
+  CONSTANT CLK_LOW : TIME := 4 ns;
+  CONSTANT CLK_PER : TIME := CLK_LOW + CLK_HIGH;
+  CONSTANT CLK_STIM : TIME := 1 ns;
 
---=============================================================================
--- SIGNAL DECLARATIONS
---=============================================================================
+  --=============================================================================
+  -- SIGNAL DECLARATIONS
+  --=============================================================================
 
-  signal CLKxCI : std_logic := '0';
-  signal RSTxRI : std_logic := '1';
+  SIGNAL CLKxCI : STD_LOGIC := '0';
+  SIGNAL RSTxRI : STD_LOGIC := '1';
 
-  signal WExS   : std_logic;
-  signal XxD    : unsigned(COORD_BW - 1 downto 0);
-  signal YxD    : unsigned(COORD_BW - 1 downto 0);
-  signal ITERxD : unsigned(MEM_DATA_BW - 1 downto 0);
+  SIGNAL WExS : STD_LOGIC;
+  SIGNAL XxD : unsigned(COORD_BW - 1 DOWNTO 0);
+  SIGNAL YxD : unsigned(COORD_BW - 1 DOWNTO 0);
+  SIGNAL ITERxD : unsigned(MEM_DATA_BW - 1 DOWNTO 0);
 
---=============================================================================
--- COMPONENT DECLARATIONS
---=============================================================================
-  component mandelbrot is
-    port (
-      CLKxCI : in std_logic;
-      RSTxRI : in std_logic;
+  --=============================================================================
+  -- COMPONENT DECLARATIONS
+  --=============================================================================
+  COMPONENT mandelbrot IS
+    PORT (
+      CLKxCI : IN STD_LOGIC;
+      RSTxRI : IN STD_LOGIC;
 
-      WExSO   : out std_logic;
-      XxDO    : out unsigned(COORD_BW - 1 downto 0);
-      YxDO    : out unsigned(COORD_BW - 1 downto 0);
-      ITERxDO : out unsigned(MEM_DATA_BW - 1 downto 0)
+      WExSO : OUT STD_LOGIC;
+      XxDO : OUT unsigned(COORD_BW - 1 DOWNTO 0);
+      YxDO : OUT unsigned(COORD_BW - 1 DOWNTO 0);
+      ITERxDO : OUT unsigned(MEM_DATA_BW - 1 DOWNTO 0)
     );
-  end component mandelbrot;
+  END COMPONENT mandelbrot;
 
---=============================================================================
--- ARCHITECTURE BEGIN
---=============================================================================
-begin
+  --=============================================================================
+  -- ARCHITECTURE BEGIN
+  --=============================================================================
+BEGIN
 
---=============================================================================
--- COMPONENT INSTANTIATIONS
---=============================================================================
--------------------------------------------------------------------------------
--- The design under test
--------------------------------------------------------------------------------
-  dut: mandelbrot
-    port map (
-      CLKxCI => CLKxCI,
-      RSTxRI => RSTxRI,
+  --=============================================================================
+  -- COMPONENT INSTANTIATIONS
+  --=============================================================================
+  -------------------------------------------------------------------------------
+  -- The design under test
+  -------------------------------------------------------------------------------
+  dut : mandelbrot
+  PORT MAP(
+    CLKxCI => CLKxCI,
+    RSTxRI => RSTxRI,
 
-      WExSO   => WExS,
-      XxDO    => XxD,
-      YxDO    => YxD,
-      ITERxDO => ITERxD
-    );
+    WExSO => WExS,
+    XxDO => XxD,
+    YxDO => YxD,
+    ITERxDO => ITERxD
+  );
 
---=============================================================================
--- CLOCK PROCESS
--- Process for generating the clock signal
---=============================================================================
-  p_clock: process is
-    begin
+  --=============================================================================
+  -- CLOCK PROCESS
+  -- Process for generating the clock signal
+  --=============================================================================
+  p_clock : PROCESS IS
+  BEGIN
     CLKxCI <= '0';
-    wait for CLK_LOW;
+    WAIT FOR CLK_LOW;
     CLKxCI <= '1';
-    wait for CLK_HIGH;
-  end process p_clock;
+    WAIT FOR CLK_HIGH;
+  END PROCESS p_clock;
 
---=============================================================================
--- RESET PROCESS
--- Process for generating initial reset
---=============================================================================
-  p_reset: process is
-  begin
+  --=============================================================================
+  -- RESET PROCESS
+  -- Process for generating initial reset
+  --=============================================================================
+  p_reset : PROCESS IS
+  BEGIN
     RSTxRI <= '1';
-    wait until CLKxCI'event and CLKxCI = '1'; -- Align to clock
-    wait for (2*CLK_PER + CLK_STIM);
+    WAIT UNTIL CLKxCI'event AND CLKxCI = '1'; -- Align to clock
+    WAIT FOR (2 * CLK_PER + CLK_STIM);
     RSTxRI <= '0';
-    wait;
-  end process p_reset;
+    WAIT;
+  END PROCESS p_reset;
 
---=============================================================================
--- IMAGE SAMPLING PROCESSS
--- Reads out the generated image
---=============================================================================
-  p_write: process is
-    file img_data_file : int_file open write_mode is "ImgDataFile";
-    variable pixel_count : integer := 0;
-  begin
-    wait until CLKxCI'event and CLKxCI = '1' and RSTxRI = '0';
+  --=============================================================================
+  -- IMAGE SAMPLING PROCESSS
+  -- Reads out the generated image
+  --=============================================================================
+  p_write : PROCESS IS
+    FILE img_data_file : int_file OPEN write_mode IS "ImgDataFile";
+    VARIABLE pixel_count : INTEGER := 0;
+  BEGIN
+    WAIT UNTIL CLKxCI'event AND CLKxCI = '1' AND RSTxRI = '0';
 
-    L1 : loop
-      exit L1 when (XxD = HS_DISPLAY - 1 and YxD = VS_DISPLAY - 1);
+    L1 : LOOP
+      EXIT L1 WHEN (XxD = HS_DISPLAY - 1 AND YxD = VS_DISPLAY - 1);
 
-      wait until CLKxCI'event and CLKxCI = '1' and WExS = '1';
+      WAIT UNTIL CLKxCI'event AND CLKxCI = '1' AND WExS = '1';
       pixel_count := pixel_count + 1;
       WRITE(img_data_file, to_integer(ITERxD));
 
-    end loop;
+    END LOOP;
 
     file_close(img_data_file);
-    report "Completed Writing Image File";
-    report "Mandelbrot created " & integer'image(pixel_count) & " pixel values. Expected " & integer'image(HS_DISPLAY * VS_DISPLAY);
+    REPORT "Completed Writing Image File";
+    REPORT "Mandelbrot created " & INTEGER'image(pixel_count) & " pixel values. Expected " & INTEGER'image(HS_DISPLAY * VS_DISPLAY);
     stop(0);
-  end process p_write;
+  END PROCESS p_write;
 
-end architecture rtl;
+END ARCHITECTURE rtl;
 --=============================================================================
 -- ARCHITECTURE END
 --=============================================================================

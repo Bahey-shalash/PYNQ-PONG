@@ -2,13 +2,13 @@
 -- @file mandelbrot.vhdl
 --=============================================================================
 -- Standard library
-library ieee;
+LIBRARY ieee;
 -- Standard packages
-use ieee.std_logic_1164.all;
-use ieee.numeric_std.all;
+USE ieee.std_logic_1164.ALL;
+USE ieee.numeric_std.ALL;
 -- Packages
-library work;
-use work.dsd_prj_pkg.all;
+LIBRARY work;
+USE work.dsd_prj_pkg.ALL;
 
 --=============================================================================
 --
@@ -21,33 +21,33 @@ use work.dsd_prj_pkg.all;
 --=============================================================================
 -- ENTITY DECLARATION FOR MANDELBROT
 --=============================================================================
-entity mandelbrot is
-  port (
-    CLKxCI : in std_logic;
-    RSTxRI : in std_logic;
+ENTITY mandelbrot IS
+  PORT (
+    CLKxCI : IN STD_LOGIC;
+    RSTxRI : IN STD_LOGIC;
 
-    WExSO   : out std_logic;
-    XxDO    : out unsigned(COORD_BW - 1 downto 0);
-    YxDO    : out unsigned(COORD_BW - 1 downto 0);
-    ITERxDO : out unsigned(MEM_DATA_BW - 1 downto 0)
+    WExSO : OUT STD_LOGIC;
+    XxDO : OUT unsigned(COORD_BW - 1 DOWNTO 0);
+    YxDO : OUT unsigned(COORD_BW - 1 DOWNTO 0);
+    ITERxDO : OUT unsigned(MEM_DATA_BW - 1 DOWNTO 0)
   );
-end entity mandelbrot;
+END ENTITY mandelbrot;
 
 --=============================================================================
 -- ARCHITECTURE DECLARATION
 --=============================================================================
-architecture rtl of mandelbrot is
+ARCHITECTURE rtl OF mandelbrot IS
 
   -- TODO: Implement your own code here
 
---=============================================================================
--- ARCHITECTURE BEGIN
---=============================================================================
-begin
+  --=============================================================================
+  -- ARCHITECTURE BEGIN
+  --=============================================================================
+BEGIN
 
   -- TODO: Implement your own code here
 
-end architecture rtl;
+END ARCHITECTURE rtl;
 --=============================================================================
 -- ARCHITECTURE END
 --=============================================================================
