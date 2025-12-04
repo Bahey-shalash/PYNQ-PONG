@@ -34,7 +34,7 @@ PACKAGE dsd_prj_pkg IS
   CONSTANT HS_FRONT_PORCH : NATURAL := 24; -- Front porch length (pixels)
   CONSTANT HS_PULSE : NATURAL := 136; -- Sync pulse (pixels)
   CONSTANT HS_BACK_PORCH : NATURAL := 144; -- Back porch (pixels)
-  CONSTANT HS_POLARITY : STD_LOGIC := '0'; -- Negative polarity ? active LOW
+  CONSTANT HS_POLARITY : STD_LOGIC := '0'; -- Negative polarity → active LOW
   -----------------------------------------------------------------------------
   -- VERTICAL TIMING PARAMETERS (RAW)
   -----------------------------------------------------------------------------

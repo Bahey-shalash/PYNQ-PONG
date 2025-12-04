@@ -53,7 +53,7 @@ ARCHITECTURE rtl OF pong_fsm IS
   TYPE PongFSM IS (STOPPED, STARTED);
 
   -- Plate registers
-  SIGNAL PLATECNTxDN, PLATECNTxDP : unsigned(COORD_BW - 1 DOWNTO 0);
+  SIGNAL PlateXPosxDN, PlateXPosxDP : unsigned(COORD_BW - 1 DOWNTO 0);
 
   -- Game state
   SIGNAL PONGSTATExDN, PONGSTATExDP : PongFSM;
@@ -77,27 +77,31 @@ BEGIN
   BEGIN
     IF RSTxRI = '1' THEN
       -- Plate initial position (middle of the bottom)
-      PLATECNTxDP  <= to_unsigned(HS_DISPLAY/2 - PLATE_WIDTH/2, COORD_BW);
+      PlateXPosxDP <= to_unsigned(HS_DISPLAY/2 - PLATE_WIDTH/2, COORD_BW);
       PONGSTATExDP <= STOPPED;
 
       -- Ball initial state (middle of the display)
-      BALLXxDP    <= to_unsigned(HS_DISPLAY/2, COORD_BW);
-      BALLYxDP    <= to_unsigned(VS_DISPLAY/2, COORD_BW);
+      BALLXxDP <= to_unsigned(HS_DISPLAY/2, COORD_BW);
+      BALLYxDP <= to_unsigned(VS_DISPLAY/2, COORD_BW);
+
       BallDirX_DP <= '1'; -- right
       BallDirY_DP <= '0'; -- up
+
+      LeftxBtn <= '0';
+      RightxBtn <= '0';
 
     ELSIF rising_edge(CLKxCI) THEN
       IF VSEdgexSI = '1' THEN
         -- sample buttons once per frame
-        LeftxBtn  <= LeftxSI;
+        LeftxBtn <= LeftxSI;
         RightxBtn <= RightxSI;
 
         -- update registers
-        PLATECNTxDP  <= PLATECNTxDN;
+        PlateXPosxDP <= PlateXPosxDN;
         PONGSTATExDP <= PONGSTATExDN;
 
-        BALLXxDP    <= BALLXxDN;
-        BALLYxDP    <= BALLYxDN;
+        BALLXxDP <= BALLXxDN;
+        BALLYxDP <= BALLYxDN;
         BallDirX_DP <= BallDirX_DN;
         BallDirY_DP <= BallDirY_DN;
       END IF;
@@ -110,52 +114,57 @@ BEGIN
   PROCESS (ALL)
   BEGIN
     -- defaults: hold everything
-    PLATECNTxDN  <= PLATECNTxDP;
+    PlateXPosxDN <= PlateXPosxDP;
     PONGSTATExDN <= PONGSTATExDP;
 
-    BALLXxDN    <= BALLXxDP;
-    BALLYxDN    <= BALLYxDP;
+    BALLXxDN <= BALLXxDP;
+    BALLYxDN <= BALLYxDP;
     BallDirX_DN <= BallDirX_DP;
     BallDirY_DN <= BallDirY_DP;
 
     CASE PONGSTATExDP IS
 
-      -----------------------------------------------------------------------
-      -- STOPPED ? waiting for both buttons
-      -----------------------------------------------------------------------
+        -----------------------------------------------------------------------
+        -- STOPPED : waiting for both buttons
+        -----------------------------------------------------------------------
       WHEN STOPPED =>
         -- Ball reset to center
-        BALLXxDN    <= to_unsigned(HS_DISPLAY/2, COORD_BW);
-        BALLYxDN    <= to_unsigned(VS_DISPLAY/2, COORD_BW);
+        BALLXxDN <= to_unsigned(HS_DISPLAY/2, COORD_BW);
+        BALLYxDN <= to_unsigned(VS_DISPLAY/2, COORD_BW);
         BallDirX_DN <= '1'; -- right
         BallDirY_DN <= '0'; -- up
 
         IF LeftxBtn = '1' AND RightxBtn = '1' THEN
           PONGSTATExDN <= STARTED;
+        ELSE
+          PONGSTATExDN <= STOPPED;
         END IF;
 
-      -----------------------------------------------------------------------
-      -- STARTED ? game running
-      -----------------------------------------------------------------------
+        -----------------------------------------------------------------------
+        -- STARTED  game running
+        -----------------------------------------------------------------------
       WHEN STARTED =>
 
         ---------------------------------------------------------------------
         -- Plate movement
         ---------------------------------------------------------------------
         IF RightxBtn = '1' AND LeftxBtn = '0' THEN
-          IF PLATECNTxDP + to_unsigned(PLATE_STEP_X, COORD_BW)
-               <= to_unsigned(HS_DISPLAY - PLATE_WIDTH, COORD_BW) THEN
-            PLATECNTxDN <= PLATECNTxDP + to_unsigned(PLATE_STEP_X, COORD_BW);
+          IF PlateXPosxDP + to_unsigned(PLATE_STEP_X, COORD_BW)
+            <= to_unsigned(HS_DISPLAY - PLATE_WIDTH, COORD_BW) THEN
+            PlateXPosxDN <= PlateXPosxDP + to_unsigned(PLATE_STEP_X, COORD_BW);
           ELSE
-            PLATECNTxDN <= to_unsigned(HS_DISPLAY - PLATE_WIDTH, COORD_BW);
+            PlateXPosxDN <= to_unsigned(HS_DISPLAY - PLATE_WIDTH, COORD_BW);
           END IF;
 
         ELSIF LeftxBtn = '1' AND RightxBtn = '0' THEN
-          IF PLATECNTxDP >= to_unsigned(PLATE_STEP_X, COORD_BW) THEN
-            PLATECNTxDN <= PLATECNTxDP - to_unsigned(PLATE_STEP_X, COORD_BW);
+          IF PlateXPosxDP >= to_unsigned(PLATE_STEP_X, COORD_BW) THEN
+            PlateXPosxDN <= PlateXPosxDP - to_unsigned(PLATE_STEP_X, COORD_BW);
           ELSE
-            PLATECNTxDN <= to_unsigned(0, COORD_BW);
+            PlateXPosxDN <= to_unsigned(0, COORD_BW);
           END IF;
+
+        ELSE
+          PlateXPosxDN <= PlateXPosxDP; -- hold
         END IF;
 
         ---------------------------------------------------------------------
@@ -164,18 +173,20 @@ BEGIN
 
         -- Left wall
         IF BALLXxDP <= to_unsigned(0, COORD_BW) THEN
-          BallDirX_DN <= '1';  -- go right
-        -- Right wall
+          BallDirX_DN <= '1'; -- go right
+
+          -- Right wall
         ELSIF BALLXxDP >= to_unsigned(HS_DISPLAY - BALL_WIDTH, COORD_BW) THEN
-         BallDirX_DN <= '0';  -- go left
-        -- Top wall
+          BallDirX_DN <= '0'; -- go left
+          -- Top wall
         ELSIF BALLYxDP <= to_unsigned(0, COORD_BW) THEN
-          BallDirY_DN <= '1';  -- go down
-        -- Bottom wall - paddle or stop
+          BallDirY_DN <= '1'; -- go down
+
+          -- Bottom wall - paddle or stop
         ELSIF BALLYxDP >= to_unsigned(VS_DISPLAY - PLATE_HEIGHT - BALL_HEIGHT, COORD_BW) THEN
 
-          IF (BALLXxDP + to_unsigned(BALL_WIDTH, COORD_BW) >= PLATECNTxDP) AND
-             (BALLXxDP <= PLATECNTxDP + to_unsigned(PLATE_WIDTH, COORD_BW)) THEN
+          IF (BALLXxDP + to_unsigned(BALL_WIDTH, COORD_BW) >= PlateXPosxDP) AND
+            (BALLXxDP <= PlateXPosxDP + to_unsigned(PLATE_WIDTH, COORD_BW)) THEN
             -- Hit paddle ? bounce up
             BallDirY_DN <= '0';
           ELSE
@@ -201,19 +212,20 @@ BEGIN
           BALLYxDN <= BALLYxDP - to_unsigned(BALL_STEP_Y, COORD_BW);
         END IF;
 
+      WHEN OTHERS =>
+        PONGSTATExDN <= STOPPED;
+
     END CASE;
   END PROCESS;
 
   ---------------------------------------------------------------------------
   -- Outputs to top level
   ---------------------------------------------------------------------------
-  PlateXxDO <= PLATECNTxDP;
-  BallXxDO  <= BALLXxDP;
-  BallYxDO  <= BALLYxDP;
+  PlateXxDO <= PlateXPosxDP;
+  BallXxDO <= BALLXxDP;
+  BallYxDO <= BALLYxDP;
 
 END rtl;
-
-
 --=============================================================================
 -- END ARCHITECTURE
 --=============================================================================
