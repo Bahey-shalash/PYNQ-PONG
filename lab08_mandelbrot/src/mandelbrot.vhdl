@@ -14,6 +14,23 @@ USE work.dsd_prj_pkg.ALL;
 --        pulse when a pixel is done.
 --=============================================================================
 
+
+--TODO: task3 - try different starting points and zoom levels
+-- Try different starting points for your Mandelbrot image and different Zoom values.
+--• You may notice that due to the numerical precision limitation you can not zoom in
+--too far. You can try to increase the numerical precision. However, if you do that, pay
+--attention to the timing report of the XILINX tool. If the design can no longer meet the
+--timing, you will need to add a slower clock to the clock generator for the Mandelbrot
+--generator. Pay attention to use this slower clock only for the Mandelbrot generator AND
+--the corresponding side of the memory. You thus need to use a BRAM with two different
+--clock ports.
+--• You may have noticed that the Mandelbrot generator only generates a single pre-defined
+--picture. To make this more interesting, you can define multiple starting points and zoom
+--factors. To this end, you can use an array type for the corresponding constants and then
+--select from them. The selection could be controlled by the state machine of the game
+--(for example to change the background for each game) or in any way you like.
+
+
 --=============================================================================
 -- ENTITY DECLARATION FOR MANDELBROT GENERATION
 --=============================================================================
