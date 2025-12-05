@@ -151,16 +151,17 @@ BEGIN
     IF MandelSTATExDP = OUTPUT_PIXEL THEN
       -- End of line? (last X in visible region)
       IF XPixxDP = to_unsigned(HS_DISPLAY - 1, COORD_BW) THEN
-        XPixxDN <= (OTHERS => '0');
 
         -- Last line too? (bottom-right visible pixel)
         IF YPixxDP = to_unsigned(VS_DISPLAY - 1, COORD_BW) THEN
           -- Stay at last pixel; TB will stop.
+          XPixxDN <= XPixxDP;
           YPixxDN <= YPixxDP;
           C_RE_xDN <= C_RE_xDP;
           C_IM_xDN <= C_IM_xDP;
         ELSE
           -- Next line
+          XPixxDN <= (OTHERS => '0');
           YPixxDN <= YPixxDP + 1;
           C_RE_xDN <= C_RE_0; -- restart real axis
           C_IM_xDN <= C_IM_xDP + C_IM_INC; -- one step in imaginary axis
@@ -242,10 +243,11 @@ BEGIN
 
         -- OUTPUT_PIXEL: just hold z, ITER while pixel/c counters advance
       WHEN OUTPUT_PIXEL =>
-        NULL;
+        -- Explicitly hold everything (defaults already do this)
+        Z_RE_xDN <= Z_RE_xDP;
+        Z_IM_xDN <= Z_IM_xDP;
+        ITERxDN <= ITERxDP;
 
-      WHEN OTHERS =>
-        NULL;
     END CASE;
   END PROCESS p_iter_next;
 

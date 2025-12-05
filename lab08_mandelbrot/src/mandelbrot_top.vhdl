@@ -88,6 +88,15 @@ ARCHITECTURE rtl OF mandelbrot_top IS
   SIGNAL MandelbrotYxD : unsigned(COORD_BW - 1 DOWNTO 0);
   SIGNAL MandelbrotITERxD : unsigned(MEM_DATA_BW - 1 DOWNTO 0); -- Iteration number from Mandelbrot (chooses colour)
 
+  -- Sprite colours (reuse what you had in pong_top)
+  CONSTANT PLATE_R : STD_LOGIC_VECTOR(COLOR_BW - 1 DOWNTO 0) := (OTHERS => '1'); -- magenta-ish
+  CONSTANT PLATE_G : STD_LOGIC_VECTOR(COLOR_BW - 1 DOWNTO 0) := (OTHERS => '0');
+  CONSTANT PLATE_B : STD_LOGIC_VECTOR(COLOR_BW - 1 DOWNTO 0) := (OTHERS => '1');
+
+  CONSTANT BALL_R : STD_LOGIC_VECTOR(COLOR_BW - 1 DOWNTO 0) := (OTHERS => '1');
+  CONSTANT BALL_G : STD_LOGIC_VECTOR(COLOR_BW - 1 DOWNTO 0) := (OTHERS => '1');
+  CONSTANT BALL_B : STD_LOGIC_VECTOR(COLOR_BW - 1 DOWNTO 0) := (OTHERS => '0'); -- yellow
+
   --=============================================================================
   -- COMPONENT DECLARATIONS
   --=============================================================================
@@ -279,11 +288,48 @@ BEGIN
   BGBluexS <= DOUTBxD(1 * COLOR_BW - 1 DOWNTO 0 * COLOR_BW);
 
   --=============================================================================
-  -- SPRITE SIGNAL MAPPING
+  -- SPRITE SIGNAL MAPPING(ON TOP OF MANDELBROT BACKGROUND)
   --=============================================================================
-  RedxS <= BGRedxS;
-  GreenxS <= BGGreenxS;
-  BluexS <= BGBluexS;
+
+  Plate_ball_and_background : PROCESS (
+    XCoordxD, YCoordxD,
+    BGRedxS, BGGreenxS, BGBluexS,
+    PlateXxD, BallXxD, BallYxD)
+  BEGIN
+
+    -- Default: Mandelbrot background
+    RedxS <= BGRedxS;
+    GreenxS <= BGGreenxS;
+    BluexS <= BGBluexS;
+
+    ---------------------------------------------------------------------------
+    -- Draw BALL (on top of background)
+    ---------------------------------------------------------------------------
+    IF (XCoordxD >= BallXxD AND
+      XCoordxD < BallXxD + to_unsigned(BALL_WIDTH, COORD_BW) AND
+      YCoordxD >= BallYxD AND
+      YCoordxD < BallYxD + to_unsigned(BALL_HEIGHT, COORD_BW)) THEN
+
+      RedxS <= BALL_R;
+      GreenxS <= BALL_G;
+      BluexS <= BALL_B;
+    END IF;
+
+    ---------------------------------------------------------------------------
+    -- Draw PLATE (on top of ball + background)
+    -- (plate wins if they overlap)
+    ---------------------------------------------------------------------------
+    IF (XCoordxD >= PlateXxD AND
+      XCoordxD < PlateXxD + to_unsigned(PLATE_WIDTH, COORD_BW) AND
+      YCoordxD >= VS_DISPLAY_U - to_unsigned(PLATE_HEIGHT, COORD_BW) AND
+      YCoordxD < VS_DISPLAY_U) THEN
+
+      RedxS <= PLATE_R;
+      GreenxS <= PLATE_G;
+      BluexS <= PLATE_B;
+    END IF;
+
+  END PROCESS;
 
 END rtl;
 --=============================================================================
