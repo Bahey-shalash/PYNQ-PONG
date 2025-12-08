@@ -113,7 +113,7 @@ BEGIN
   -- Display-active region (visible area only)
   -------------------------------------------------------------------------------
   display_active <= '1'
-    WHEN (PixelX_xS < HS_DISPLAY_U AND LineY_xS < VS_DISPLAY_U)
+    WHEN (PixelX_xS > to_unsigned(0, COORD_BW) AND(PixelX_xS < HS_DISPLAY_U AND LineY_xS < VS_DISPLAY_U))
     ELSE
     '0';
   -------------------------------------------------------------------------------------
