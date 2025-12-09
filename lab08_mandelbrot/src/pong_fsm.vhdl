@@ -183,7 +183,7 @@ BEGIN
           BallDirY_DN <= '1'; -- go down
 
           -- Bottom wall - paddle or stop
-        ELSIF BALLYxDP >= to_unsigned(VS_DISPLAY - PLATE_HEIGHT - BALL_HEIGHT, COORD_BW) THEN
+        ELSIF BALLYxDP >= to_unsigned(PLATE_COLLISION_Y - BALL_HEIGHT, COORD_BW) THEN
 
           IF (BALLXxDP + to_unsigned(BALL_WIDTH, COORD_BW) >= PlateXPosxDP) AND
             (BALLXxDP <= PlateXPosxDP + to_unsigned(PLATE_WIDTH, COORD_BW)) THEN
