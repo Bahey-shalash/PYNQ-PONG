@@ -186,6 +186,46 @@ ARCHITECTURE rtl OF mandelbrot_top IS
     );
   END COMPONENT mandelbrot;
 
+  COMPONENT ball_sprite IS
+    PORT (
+      XCoordxDI : IN unsigned(COORD_BW - 1 DOWNTO 0);
+      YCoordxDI : IN unsigned(COORD_BW - 1 DOWNTO 0);
+
+      BallXxDI : IN unsigned(COORD_BW - 1 DOWNTO 0);
+      BallYxDI : IN unsigned(COORD_BW - 1 DOWNTO 0);
+
+      BGRedxSI : IN STD_LOGIC_VECTOR(COLOR_BW - 1 DOWNTO 0);
+      BGGreenxSI : IN STD_LOGIC_VECTOR(COLOR_BW - 1 DOWNTO 0);
+      BGBluexSI : IN STD_LOGIC_VECTOR(COLOR_BW - 1 DOWNTO 0);
+
+      RedxSO : OUT STD_LOGIC_VECTOR(COLOR_BW - 1 DOWNTO 0);
+      GreenxSO : OUT STD_LOGIC_VECTOR(COLOR_BW - 1 DOWNTO 0);
+      BluexSO : OUT STD_LOGIC_VECTOR(COLOR_BW - 1 DOWNTO 0)
+    );
+  END COMPONENT ball_sprite;
+
+  COMPONENT plate_sprite IS
+    PORT (
+      XCoordxDI : IN unsigned(COORD_BW - 1 DOWNTO 0);
+      YCoordxDI : IN unsigned(COORD_BW - 1 DOWNTO 0);
+
+      PlateXxDI : IN unsigned(COORD_BW - 1 DOWNTO 0);
+
+      BGRedxSI : IN STD_LOGIC_VECTOR(COLOR_BW - 1 DOWNTO 0);
+      BGGreenxSI : IN STD_LOGIC_VECTOR(COLOR_BW - 1 DOWNTO 0);
+      BGBluexSI : IN STD_LOGIC_VECTOR(COLOR_BW - 1 DOWNTO 0);
+
+      RedxSO : OUT STD_LOGIC_VECTOR(COLOR_BW - 1 DOWNTO 0);
+      GreenxSO : OUT STD_LOGIC_VECTOR(COLOR_BW - 1 DOWNTO 0);
+      BluexSO : OUT STD_LOGIC_VECTOR(COLOR_BW - 1 DOWNTO 0)
+    );
+  END COMPONENT plate_sprite;
+
+  -- After-ball colours (background + broccoli)
+  SIGNAL BallRedxS : STD_LOGIC_VECTOR(COLOR_BW - 1 DOWNTO 0);
+  SIGNAL BallGreenxS : STD_LOGIC_VECTOR(COLOR_BW - 1 DOWNTO 0);
+  SIGNAL BallBluexS : STD_LOGIC_VECTOR(COLOR_BW - 1 DOWNTO 0);
+
   --=============================================================================
   -- ARCHITECTURE BEGIN
   --=============================================================================
@@ -291,45 +331,42 @@ BEGIN
   -- SPRITE SIGNAL MAPPING(ON TOP OF MANDELBROT BACKGROUND)
   --=============================================================================
 
-  Plate_ball_and_background : PROCESS (
-    XCoordxD, YCoordxD,
-    BGRedxS, BGGreenxS, BGBluexS,
-    PlateXxD, BallXxD, BallYxD)
-  BEGIN
+  --=============================================================================
+  -- SPRITE PIPELINE: background -> ball -> plate
+  --=============================================================================
 
-    -- Default: Mandelbrot background
-    RedxS <= BGRedxS;
-    GreenxS <= BGGreenxS;
-    BluexS <= BGBluexS;
+  i_ball_sprite : ball_sprite
+  PORT MAP(
+    XCoordxDI => XCoordxD,
+    YCoordxDI => YCoordxD,
 
-    ---------------------------------------------------------------------------
-    -- Draw BALL (on top of background)
-    ---------------------------------------------------------------------------
-    IF (XCoordxD >= BallXxD AND
-      XCoordxD < BallXxD + to_unsigned(BALL_WIDTH, COORD_BW) AND
-      YCoordxD >= BallYxD AND
-      YCoordxD < BallYxD + to_unsigned(BALL_HEIGHT, COORD_BW)) THEN
+    BallXxDI => BallXxD,
+    BallYxDI => BallYxD,
 
-      RedxS <= BALL_R;
-      GreenxS <= BALL_G;
-      BluexS <= BALL_B;
-    END IF;
+    BGRedxSI => BGRedxS,
+    BGGreenxSI => BGGreenxS,
+    BGBluexSI => BGBluexS,
 
-    ---------------------------------------------------------------------------
-    -- Draw PLATE (on top of ball + background)
-    -- (plate wins if they overlap)
-    ---------------------------------------------------------------------------
-    IF (XCoordxD >= PlateXxD AND
-      XCoordxD < PlateXxD + to_unsigned(PLATE_WIDTH, COORD_BW) AND
-      YCoordxD >= VS_DISPLAY_U - to_unsigned(PLATE_HEIGHT, COORD_BW) AND
-      YCoordxD < VS_DISPLAY_U) THEN
+    RedxSO => BallRedxS,
+    GreenxSO => BallGreenxS,
+    BluexSO => BallBluexS
+  );
 
-      RedxS <= PLATE_R;
-      GreenxS <= PLATE_G;
-      BluexS <= PLATE_B;
-    END IF;
+  i_plate_sprite : plate_sprite
+  PORT MAP(
+    XCoordxDI => XCoordxD,
+    YCoordxDI => YCoordxD,
 
-  END PROCESS;
+    PlateXxDI => PlateXxD,
+
+    BGRedxSI => BallRedxS,
+    BGGreenxSI => BallGreenxS,
+    BGBluexSI => BallBluexS,
+
+    RedxSO => RedxS,
+    GreenxSO => GreenxS,
+    BluexSO => BluexS
+  );
 
 END rtl;
 --=============================================================================

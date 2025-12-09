@@ -90,14 +90,45 @@ PACKAGE dsd_prj_pkg IS
   CONSTANT MEM_DATA_BW : NATURAL := 12; -- 3 * COLOR_BW
 
   -- Pong parameters (in pixels)
-  CONSTANT BALL_WIDTH : NATURAL := 10;
-  CONSTANT BALL_HEIGHT : NATURAL := 10;
+
+  CONSTANT TILE_SIZE : NATURAL := 4; -- 4x4 pixels per sprite tile
+  CONSTANT BROC_TILES_W : NATURAL := 7;
+  CONSTANT BROC_TILES_H : NATURAL := 7;
+
+  CONSTANT BALL_WIDTH : NATURAL := BROC_TILES_W * TILE_SIZE; -- 28
+  CONSTANT BALL_HEIGHT : NATURAL := BROC_TILES_H * TILE_SIZE; -- 28
+  --CONSTANT BALL_WIDTH : NATURAL := 10;
+  --CONSTANT BALL_HEIGHT : NATURAL := 10;
   CONSTANT BALL_STEP_X : NATURAL := 2;
   CONSTANT BALL_STEP_Y : NATURAL := 2;
+  
   CONSTANT PLATE_WIDTH : NATURAL := 70;
   CONSTANT PLATE_HEIGHT : NATURAL := 10;
   CONSTANT PLATE_STEP_X : NATURAL := 10;
+  -------------------------------------------------------------------------------
+  -- Broccoli sprite palette (simple 4-bit RGB constants)
+  -- Index 0 = transparent (do not draw)
+  -------------------------------------------------------------------------------
 
+  -- DARK GREEN
+  CONSTANT BROC_R1 : STD_LOGIC_VECTOR(COLOR_BW - 1 DOWNTO 0) := "0001";
+  CONSTANT BROC_G1 : STD_LOGIC_VECTOR(COLOR_BW - 1 DOWNTO 0) := "0110";
+  CONSTANT BROC_B1 : STD_LOGIC_VECTOR(COLOR_BW - 1 DOWNTO 0) := "0010";
+
+  -- MEDIUM GREEN
+  CONSTANT BROC_R2 : STD_LOGIC_VECTOR(COLOR_BW - 1 DOWNTO 0) := "0010";
+  CONSTANT BROC_G2 : STD_LOGIC_VECTOR(COLOR_BW - 1 DOWNTO 0) := "1000";
+  CONSTANT BROC_B2 : STD_LOGIC_VECTOR(COLOR_BW - 1 DOWNTO 0) := "0010";
+
+  -- LIGHT GREEN (outer leaves)
+  CONSTANT BROC_R3 : STD_LOGIC_VECTOR(COLOR_BW - 1 DOWNTO 0) := "0011";
+  CONSTANT BROC_G3 : STD_LOGIC_VECTOR(COLOR_BW - 1 DOWNTO 0) := "1111";
+  CONSTANT BROC_B3 : STD_LOGIC_VECTOR(COLOR_BW - 1 DOWNTO 0) := "0001";
+
+  -- STEM COLOR (yellow-green)
+  CONSTANT BROC_R4 : STD_LOGIC_VECTOR(COLOR_BW - 1 DOWNTO 0) := "0011";
+  CONSTANT BROC_G4 : STD_LOGIC_VECTOR(COLOR_BW - 1 DOWNTO 0) := "1111";
+  CONSTANT BROC_B4 : STD_LOGIC_VECTOR(COLOR_BW - 1 DOWNTO 0) := "0010";
   -------------------------------------------------------------------------------
   -- Lab 8 parameters
   -------------------------------------------------------------------------------
