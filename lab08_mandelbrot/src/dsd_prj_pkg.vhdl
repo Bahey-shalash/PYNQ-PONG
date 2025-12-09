@@ -101,10 +101,14 @@ PACKAGE dsd_prj_pkg IS
   --CONSTANT BALL_HEIGHT : NATURAL := 10;
   CONSTANT BALL_STEP_X : NATURAL := 2;
   CONSTANT BALL_STEP_Y : NATURAL := 2;
-  
-  CONSTANT PLATE_WIDTH : NATURAL := 70;
-  CONSTANT PLATE_HEIGHT : NATURAL := 10;
+
+  CONSTANT PLATE_WIDTH : NATURAL := 112; -- was 70
+  CONSTANT PLATE_HEIGHT : NATURAL := 48; -- was 10
   CONSTANT PLATE_STEP_X : NATURAL := 10;
+
+  -- Y position (in screen coordinates) where the ball should "hit" the caquelon
+  -- We take the top of the cheese/body: one TILE below the top of the sprite.
+  CONSTANT PLATE_COLLISION_Y : NATURAL := VS_DISPLAY - PLATE_HEIGHT + TILE_SIZE;
   -------------------------------------------------------------------------------
   -- Broccoli sprite palette (simple 4-bit RGB constants)
   -- Index 0 = transparent (do not draw)
