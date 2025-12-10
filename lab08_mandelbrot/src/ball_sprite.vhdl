@@ -29,167 +29,102 @@ ENTITY ball_sprite IS
     );
 END ENTITY ball_sprite;
 
-AARCHITECTURE rtl OF ball_sprite IS
+ARCHITECTURE rtl OF ball_sprite IS
 
     ---------------------------------------------------------------------------
-    -- Potato sprite layout inside the 28×28 sprite
-    -- (small oval-ish potato, centred)
+    -- 32x32 Minecraft-style potato sprite
+    -- 0 = transparent
+    -- 1 = dark
+    -- 2 = mid
+    -- 3 = light
     ---------------------------------------------------------------------------
-    CONSTANT POT_BODY_X0   : NATURAL := 4;
-    CONSTANT POT_BODY_X1   : NATURAL := 24;
-    CONSTANT POT_BODY_Y0   : NATURAL := 8;
-    CONSTANT POT_BODY_Y1   : NATURAL := 20;
+    TYPE potato_row_t IS ARRAY (0 TO 31) OF INTEGER RANGE 0 TO 3;
+    TYPE potato_rom_t IS ARRAY (0 TO 31) OF potato_row_t;
 
-    -- Top highlight patch
-    CONSTANT POT_HI_X0     : NATURAL := 9;
-    CONSTANT POT_HI_X1     : NATURAL := 18;
-    CONSTANT POT_HI_Y0     : NATURAL := 9;
-    CONSTANT POT_HI_Y1     : NATURAL := 13;
+    CONSTANT POTATO_ROM : potato_rom_t := (
 
-    -- Bottom shadow band
-    CONSTANT POT_SHADOW_Y0 : NATURAL := 16;
-    CONSTANT POT_SHADOW_Y1 : NATURAL := 20;
+-- Row 0–3 (top shading)
+(0,0,0,0,0,0,0,0,1,1,1,1,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0),
+(0,0,0,0,0,0,0,1,2,2,2,2,2,2,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0),
+(0,0,0,0,0,0,1,2,2,2,2,2,2,2,2,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0),
+(0,0,0,0,0,1,2,2,2,3,3,2,2,2,2,2,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0),
 
-    -- Left and right side darkening
-    CONSTANT POT_SIDE_L_X1 : NATURAL := 8;
-    CONSTANT POT_SIDE_R_X0 : NATURAL := 20;
+-- Row 4–7 (top highlight)
+(0,0,0,0,1,2,2,3,3,3,3,3,2,2,2,2,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0),
+(0,0,0,1,2,2,3,3,3,3,3,3,3,2,2,2,2,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0),
+(0,0,1,2,2,2,3,3,3,3,3,3,3,2,2,2,2,2,1,0,0,0,0,0,0,0,0,0,0,0,0,0),
+(0,0,1,2,2,2,2,3,3,3,3,3,2,2,2,2,2,2,1,0,0,0,0,0,0,0,0,0,0,0,0,0),
 
-    -- A few small dark “eyes”
-    CONSTANT POT_SPOT1_X0  : NATURAL := 10;
-    CONSTANT POT_SPOT1_X1  : NATURAL := 12;
-    CONSTANT POT_SPOT1_Y0  : NATURAL := 14;
-    CONSTANT POT_SPOT1_Y1  : NATURAL := 16;
+-- Row 8–15 (main body)
+(0,1,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,1,0,0,0,0,0,0,0,0,0,0,0,0),
+(1,2,2,2,1,2,2,2,2,1,2,2,2,2,2,1,2,2,2,2,1,0,0,0,0,0,0,0,0,0,0,0),
+(1,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,1,0,0,0,0,0,0,0,0,0,0,0),
+(1,2,2,2,2,2,1,2,2,2,2,2,1,2,2,2,2,2,2,2,1,0,0,0,0,0,0,0,0,0,0,0),
+(1,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,1,0,0,0,0,0,0,0,0,0,0,0),
+(0,1,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,1,0,0,0,0,0,0,0,0,0,0,0,0),
 
-    CONSTANT POT_SPOT2_X0  : NATURAL := 15;
-    CONSTANT POT_SPOT2_X1  : NATURAL := 17;
-    CONSTANT POT_SPOT2_Y0  : NATURAL := 11;
-    CONSTANT POT_SPOT2_Y1  : NATURAL := 13;
+-- Row 16–23 (shadow + depth)
+(0,0,1,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,1,0,0,0,0,0,0,0,0,0,0,0,0,0),
+(0,0,0,1,2,2,2,2,2,2,2,2,2,2,2,2,2,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0),
+(0,0,0,0,1,2,2,2,2,2,2,2,2,2,2,2,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0),
+(0,0,0,0,0,1,1,1,1,1,1,1,1,1,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0),
 
-    CONSTANT POT_SPOT3_X0  : NATURAL := 18;
-    CONSTANT POT_SPOT3_X1  : NATURAL := 20;
-    CONSTANT POT_SPOT3_Y0  : NATURAL := 15;
-    CONSTANT POT_SPOT3_Y1  : NATURAL := 17;
+-- Remaining rows empty
+OTHERS => (OTHERS => 0)
+);
+
+    CONSTANT POT_SIZE : NATURAL := 32;
 
 BEGIN
 
     ---------------------------------------------------------------------------
-    -- Combinational potato drawing
+    -- Pixel-accurate 32x32 potato renderer
     ---------------------------------------------------------------------------
     p_potato : PROCESS (
         XCoordxDI, YCoordxDI,
         BallXxDI, BallYxDI,
         BGRedxSI, BGGreenxSI, BGBluexSI
-        )
+    )
+        VARIABLE spr_x : INTEGER;
+        VARIABLE spr_y : INTEGER;
+        VARIABLE pix   : INTEGER;
     BEGIN
-        -- Default: transparent → keep background
+        -- Default background
         RedxSO   <= BGRedxSI;
         GreenxSO <= BGGreenxSI;
         BluexSO  <= BGBluexSI;
 
-        -------------------------------------------------------------------------
-        -- Check bounding box of sprite (28x28 around BallX/BallY)
-        -------------------------------------------------------------------------
+        -- Inside 32x32 sprite box
         IF (XCoordxDI >= BallXxDI AND
-            XCoordxDI <  BallXxDI + to_unsigned(BALL_WIDTH,  COORD_BW) AND
+            XCoordxDI <  BallXxDI + to_unsigned(POT_SIZE, COORD_BW) AND
             YCoordxDI >= BallYxDI AND
-            YCoordxDI <  BallYxDI + to_unsigned(BALL_HEIGHT, COORD_BW)) THEN
+            YCoordxDI <  BallYxDI + to_unsigned(POT_SIZE, COORD_BW)) THEN
 
-            ---------------------------------------------------------------------
-            -- Main potato body (medium brown, small oval-ish area)
-            ---------------------------------------------------------------------
-            IF (XCoordxDI >= BallXxDI + to_unsigned(POT_BODY_X0, COORD_BW) AND
-                XCoordxDI <  BallXxDI + to_unsigned(POT_BODY_X1, COORD_BW) AND
-                YCoordxDI >= BallYxDI + to_unsigned(POT_BODY_Y0, COORD_BW) AND
-                YCoordxDI <  BallYxDI + to_unsigned(POT_BODY_Y1, COORD_BW)) THEN
+            spr_x := to_integer(XCoordxDI - BallXxDI);
+            spr_y := to_integer(YCoordxDI - BallYxDI);
 
-                RedxSO   <= POT_R_MID;
-                GreenxSO <= POT_G_MID;
-                BluexSO  <= POT_B_MID;
-            END IF;
+            pix := POTATO_ROM(spr_y)(spr_x);
 
-            ---------------------------------------------------------------------
-            -- Top highlight (light yellow-ish)
-            ---------------------------------------------------------------------
-            IF (XCoordxDI >= BallXxDI + to_unsigned(POT_HI_X0, COORD_BW) AND
-                XCoordxDI <  BallXxDI + to_unsigned(POT_HI_X1, COORD_BW) AND
-                YCoordxDI >= BallYxDI + to_unsigned(POT_HI_Y0, COORD_BW) AND
-                YCoordxDI <  BallYxDI + to_unsigned(POT_HI_Y1, COORD_BW)) THEN
+            CASE pix IS
+                WHEN 1 =>
+                    RedxSO   <= POT_R_DARK;
+                    GreenxSO <= POT_G_DARK;
+                    BluexSO  <= POT_B_DARK;
 
-                RedxSO   <= POT_R_LIGHT;
-                GreenxSO <= POT_G_LIGHT;
-                BluexSO  <= POT_B_LIGHT;
-            END IF;
+                WHEN 2 =>
+                    RedxSO   <= POT_R_MID;
+                    GreenxSO <= POT_G_MID;
+                    BluexSO  <= POT_B_MID;
 
-            ---------------------------------------------------------------------
-            -- Bottom shadow band (darker brown)
-            ---------------------------------------------------------------------
-            IF (XCoordxDI >= BallXxDI + to_unsigned(POT_BODY_X0, COORD_BW) AND
-                XCoordxDI <  BallXxDI + to_unsigned(POT_BODY_X1, COORD_BW) AND
-                YCoordxDI >= BallYxDI + to_unsigned(POT_SHADOW_Y0, COORD_BW) AND
-                YCoordxDI <  BallYxDI + to_unsigned(POT_SHADOW_Y1, COORD_BW)) THEN
+                WHEN 3 =>
+                    RedxSO   <= POT_R_LIGHT;
+                    GreenxSO <= POT_G_LIGHT;
+                    BluexSO  <= POT_B_LIGHT;
 
-                RedxSO   <= POT_R_DARK;
-                GreenxSO <= POT_G_DARK;
-                BluexSO  <= POT_B_DARK;
-            END IF;
-
-            ---------------------------------------------------------------------
-            -- Side darkening (left and right to make it more oval)
-            ---------------------------------------------------------------------
-            IF (XCoordxDI <  BallXxDI + to_unsigned(POT_SIDE_L_X1, COORD_BW) AND
-                XCoordxDI >= BallXxDI + to_unsigned(POT_BODY_X0, COORD_BW) AND
-                YCoordxDI >= BallYxDI + to_unsigned(POT_BODY_Y0, COORD_BW) AND
-                YCoordxDI <  BallYxDI + to_unsigned(POT_BODY_Y1, COORD_BW)) THEN
-
-                RedxSO   <= POT_R_DARK;
-                GreenxSO <= POT_G_DARK;
-                BluexSO  <= POT_B_DARK;
-            END IF;
-
-            IF (XCoordxDI >= BallXxDI + to_unsigned(POT_SIDE_R_X0, COORD_BW) AND
-                XCoordxDI <  BallXxDI + to_unsigned(POT_BODY_X1, COORD_BW) AND
-                YCoordxDI >= BallYxDI + to_unsigned(POT_BODY_Y0, COORD_BW) AND
-                YCoordxDI <  BallYxDI + to_unsigned(POT_BODY_Y1, COORD_BW)) THEN
-
-                RedxSO   <= POT_R_DARK;
-                GreenxSO <= POT_G_DARK;
-                BluexSO  <= POT_B_DARK;
-            END IF;
-
-            ---------------------------------------------------------------------
-            -- Small dark “eyes” on top of everything
-            ---------------------------------------------------------------------
-            IF (XCoordxDI >= BallXxDI + to_unsigned(POT_SPOT1_X0, COORD_BW) AND
-                XCoordxDI <  BallXxDI + to_unsigned(POT_SPOT1_X1, COORD_BW) AND
-                YCoordxDI >= BallYxDI + to_unsigned(POT_SPOT1_Y0, COORD_BW) AND
-                YCoordxDI <  BallYxDI + to_unsigned(POT_SPOT1_Y1, COORD_BW)) THEN
-
-                RedxSO   <= POT_R_DARK;
-                GreenxSO <= POT_G_DARK;
-                BluexSO  <= POT_B_DARK;
-            END IF;
-
-            IF (XCoordxDI >= BallXxDI + to_unsigned(POT_SPOT2_X0, COORD_BW) AND
-                XCoordxDI <  BallXxDI + to_unsigned(POT_SPOT2_X1, COORD_BW) AND
-                YCoordxDI >= BallYxDI + to_unsigned(POT_SPOT2_Y0, COORD_BW) AND
-                YCoordxDI <  BallYxDI + to_unsigned(POT_SPOT2_Y1, COORD_BW)) THEN
-
-                RedxSO   <= POT_R_DARK;
-                GreenxSO <= POT_G_DARK;
-                BluexSO  <= POT_B_DARK;
-            END IF;
-
-            IF (XCoordxDI >= BallXxDI + to_unsigned(POT_SPOT3_X0, COORD_BW) AND
-                XCoordxDI <  BallXxDI + to_unsigned(POT_SPOT3_X1, COORD_BW) AND
-                YCoordxDI >= BallYxDI + to_unsigned(POT_SPOT3_Y0, COORD_BW) AND
-                YCoordxDI <  BallYxDI + to_unsigned(POT_SPOT3_Y1, COORD_BW)) THEN
-
-                RedxSO   <= POT_R_DARK;
-                GreenxSO <= POT_G_DARK;
-                BluexSO  <= POT_B_DARK;
-            END IF;
-
-        END IF; -- bounding box
-    END PROCESS p_potato;
+                WHEN OTHERS =>
+                    NULL;
+            END CASE;
+        END IF;
+    END PROCESS;
 
 END ARCHITECTURE rtl;
