@@ -314,14 +314,22 @@ BEGIN
   -- Port A
   ENAxS <= MandelbrotWExS;
   WEAxS <= (OTHERS => MandelbrotWExS);
-  WrAddrAxD <= STD_LOGIC_VECTOR(resize(MandelbrotXxD(COORD_BW - 1 DOWNTO 2), MEM_ADDR_BW) + shift_left(resize(MandelbrotYxD(COORD_BW - 1 DOWNTO 2), MEM_ADDR_BW), 8));
+  --WrAddrAxD <= STD_LOGIC_VECTOR(resize(MandelbrotXxD(COORD_BW - 1 DOWNTO 2), MEM_ADDR_BW) + shift_left(resize(MandelbrotYxD(COORD_BW - 1 DOWNTO 2), MEM_ADDR_BW), 8));
+  WrAddrAxD <= STD_LOGIC_VECTOR(
+    resize(((MandelbrotYxD/4) * (HS_DISPLAY/4)) + (MandelbrotXxD/4), MEM_ADDR_BW)
+    );
   -- 2^8 = 256 pixels per row (1024 / 4)
   DINAxD <= STD_LOGIC_VECTOR(MandelbrotITERxD);
 
+  --TODO: check mapping between pixel and memory adress (reading); maybe something in the center mapped?
+
   -- Port B
   ENBxS <= '1';
-  RdAddrBxD <= STD_LOGIC_VECTOR(resize(XCoordxD(COORD_BW - 1 DOWNTO 2), MEM_ADDR_BW) + shift_left(resize(YCoordxD(COORD_BW - 1 DOWNTO 2), MEM_ADDR_BW), 8));
-
+  -- RdAddrBxD <= STD_LOGIC_VECTOR(resize(XCoordxD(COORD_BW - 1 DOWNTO 2), MEM_ADDR_BW) + shift_left(resize(YCoordxD(COORD_BW - 1 DOWNTO 2), MEM_ADDR_BW), 8));
+  RdAddrBxD <= STD_LOGIC_VECTOR(
+    resize(XCoordxD(COORD_BW - 1 DOWNTO 2), MEM_ADDR_BW) +
+    shift_left(resize(YCoordxD(COORD_BW - 1 DOWNTO 2), MEM_ADDR_BW), 8)
+    );
   -- Decode memory output into background RGB
   BGRedxS <= DOUTBxD(3 * COLOR_BW - 1 DOWNTO 2 * COLOR_BW);
   BGGreenxS <= DOUTBxD(2 * COLOR_BW - 1 DOWNTO 1 * COLOR_BW);
