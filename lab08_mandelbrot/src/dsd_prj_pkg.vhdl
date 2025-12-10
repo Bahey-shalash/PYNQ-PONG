@@ -137,7 +137,7 @@ PACKAGE dsd_prj_pkg IS
   CONSTANT N_BITS : NATURAL := N_INT + N_FRAC;
 
   CONSTANT ITER_LIM : NATURAL := 2 ** (2 + N_FRAC); -- Represents 2^2 in UQ3.15 (100.000000000000000)
-  CONSTANT MAX_ITER : NATURAL := 100; -- Maximum iteration bumber before stopping
+  CONSTANT MAX_ITER : NATURAL := 256; -- Maximum iteration bumber before stopping
 
   -- Start at (-2, -1) = (0b110, 0b111) on the complex plane. As the Mandelbrot fractal is symmetric
   -- along the real axis, this can be used to draw the Mandelbrot fractal similar to starting at (-2, 1).

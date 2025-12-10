@@ -202,20 +202,18 @@ BEGIN
         IF BALLXxDP <= to_unsigned(0, COORD_BW) THEN
           BallDirX_DN <= '1'; -- go right
 
-        -- Right wall
+          -- Right wall
         ELSIF BALLXxDP >= to_unsigned(HS_DISPLAY - BALL_WIDTH, COORD_BW) THEN
           BallDirX_DN <= '0'; -- go left
 
-        -- Top wall
+          -- Top wall
         ELSIF BALLYxDP <= to_unsigned(0, COORD_BW) THEN
           BallDirY_DN <= '1'; -- go down
-
-
-        ---------------------------------------------------------------------
-        --  Plate Collision Zone (BOUNCE ONLY)
-        ---------------------------------------------------------------------
+          ---------------------------------------------------------------------
+          --  Plate Collision Zone (BOUNCE ONLY)
+          ---------------------------------------------------------------------
         ELSIF BALLYxDP >= to_unsigned(PLATE_COLLISION_Y - BALL_HEIGHT, COORD_BW) AND
-              BALLYxDP <  to_unsigned(VS_DISPLAY - BALL_HEIGHT, COORD_BW) THEN
+          BALLYxDP < to_unsigned(VS_DISPLAY - BALL_HEIGHT, COORD_BW) THEN
 
           -- Check X overlap with plate
           IF (BALLXxDP + to_unsigned(BALL_WIDTH, COORD_BW) >= PlateXPosxDP) AND
@@ -229,11 +227,9 @@ BEGIN
             END IF;
 
           END IF;
-
-
-        ---------------------------------------------------------------------
-        --  True Bottom of Screen = GAME OVER
-        ---------------------------------------------------------------------
+          ---------------------------------------------------------------------
+          --  True Bottom of Screen = GAME OVER
+          ---------------------------------------------------------------------
         ELSIF BALLYxDP >= to_unsigned(VS_DISPLAY - BALL_HEIGHT, COORD_BW) THEN
           PONGSTATExDN <= GAME_OVER;
 
