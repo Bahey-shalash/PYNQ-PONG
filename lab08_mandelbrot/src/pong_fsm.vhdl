@@ -202,31 +202,43 @@ BEGIN
         IF BALLXxDP <= to_unsigned(0, COORD_BW) THEN
           BallDirX_DN <= '1'; -- go right
 
-          -- Right wall
+        -- Right wall
         ELSIF BALLXxDP >= to_unsigned(HS_DISPLAY - BALL_WIDTH, COORD_BW) THEN
           BallDirX_DN <= '0'; -- go left
-          -- Top wall
+
+        -- Top wall
         ELSIF BALLYxDP <= to_unsigned(0, COORD_BW) THEN
           BallDirY_DN <= '1'; -- go down
 
-          -- Bottom wall - paddle or stop
-        ELSIF BALLYxDP >= to_unsigned(PLATE_COLLISION_Y - BALL_HEIGHT, COORD_BW) THEN
 
+        ---------------------------------------------------------------------
+        --  Plate Collision Zone (BOUNCE ONLY)
+        ---------------------------------------------------------------------
+        ELSIF BALLYxDP >= to_unsigned(PLATE_COLLISION_Y - BALL_HEIGHT, COORD_BW) AND
+              BALLYxDP <  to_unsigned(VS_DISPLAY - BALL_HEIGHT, COORD_BW) THEN
+
+          -- Check X overlap with plate
           IF (BALLXxDP + to_unsigned(BALL_WIDTH, COORD_BW) >= PlateXPosxDP) AND
             (BALLXxDP <= PlateXPosxDP + to_unsigned(PLATE_WIDTH, COORD_BW)) THEN
-            -- Hit paddle ? bounce up
+
+            --  Hit paddle → bounce up
             BallDirY_DN <= '0';
 
             IF HitDetectedxS = '1' AND ScorexDP < to_unsigned(SCORE_MAX, 12) THEN
               ScorexDN <= ScorexDP + 1;
             END IF;
 
-          ELSE
-            -- Missed paddle ? Game over
-            PONGSTATExDN <= GAME_OVER;
           END IF;
 
+
+        ---------------------------------------------------------------------
+        --  True Bottom of Screen = GAME OVER
+        ---------------------------------------------------------------------
+        ELSIF BALLYxDP >= to_unsigned(VS_DISPLAY - BALL_HEIGHT, COORD_BW) THEN
+          PONGSTATExDN <= GAME_OVER;
+
         END IF;
+
         ---------------------------------------------------------------------
         -- 2) Move ball once per frame using updated directions
         ---------------------------------------------------------------------

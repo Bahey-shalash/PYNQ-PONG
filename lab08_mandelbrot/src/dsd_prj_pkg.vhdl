@@ -93,8 +93,8 @@ PACKAGE dsd_prj_pkg IS
   CONSTANT TILE_SIZE : NATURAL := 4; -- 4x4 pixels per sprite tile
 
   -- Updated ball/potato sprite dimensions
-  CONSTANT BALL_WIDTH : NATURAL := 16;
-  CONSTANT BALL_HEIGHT : NATURAL := 16;
+  CONSTANT BALL_WIDTH : NATURAL := 32;
+  CONSTANT BALL_HEIGHT : NATURAL := 32;
 
   CONSTANT BALL_STEP_X : NATURAL := 2;
   CONSTANT BALL_STEP_Y : NATURAL := 2;
