@@ -84,7 +84,7 @@ ARCHITECTURE rtl OF plate_sprite IS
   CONSTANT HANDLE_B : STD_LOGIC_VECTOR(COLOR_BW - 1 DOWNTO 0) := "0001";
 
   CONSTANT PLATE_TOP_Y : unsigned(COORD_BW - 1 DOWNTO 0)
-    := VS_DISPLAY_U - to_unsigned(PLATE_HEIGHT, COORD_BW);
+  := VS_DISPLAY_U - to_unsigned(PLATE_HEIGHT, COORD_BW);
 
   SIGNAL LocalX : unsigned(COORD_BW - 1 DOWNTO 0);
   SIGNAL LocalY : unsigned(COORD_BW - 1 DOWNTO 0);
@@ -98,96 +98,118 @@ BEGIN
     XCoordxDI, YCoordxDI, PlateXxDI,
     BGRedxSI, BGGreenxSI, BGBluexSI,
     LocalX, LocalY
-  )
+    )
   BEGIN
-    RedxSO   <= BGRedxSI;
+    RedxSO <= BGRedxSI;
     GreenxSO <= BGGreenxSI;
-    BluexSO  <= BGBluexSI;
+    BluexSO <= BGBluexSI;
 
     IF (XCoordxDI >= PlateXxDI AND
-        XCoordxDI < PlateXxDI + to_unsigned(SPR_W, COORD_BW) AND
-        YCoordxDI >= PLATE_TOP_Y AND
-        YCoordxDI < VS_DISPLAY_U) THEN
+      XCoordxDI < PlateXxDI + to_unsigned(SPR_W, COORD_BW) AND
+      YCoordxDI >= PLATE_TOP_Y AND
+      YCoordxDI < VS_DISPLAY_U) THEN
 
       -- Left handle
       IF (LocalX >= to_unsigned(HANDLE_L_X0, COORD_BW) AND
-          LocalX < to_unsigned(HANDLE_L_X1, COORD_BW) AND
-          LocalY >= to_unsigned(HANDLE_Y0, COORD_BW) AND
-          LocalY < to_unsigned(HANDLE_Y1, COORD_BW)) THEN
-        RedxSO <= HANDLE_R; GreenxSO <= HANDLE_G; BluexSO <= HANDLE_B;
+        LocalX < to_unsigned(HANDLE_L_X1, COORD_BW) AND
+        LocalY >= to_unsigned(HANDLE_Y0, COORD_BW) AND
+        LocalY < to_unsigned(HANDLE_Y1, COORD_BW)) THEN
+        RedxSO <= HANDLE_R;
+        GreenxSO <= HANDLE_G;
+        BluexSO <= HANDLE_B;
       END IF;
 
       -- Right handle
       IF (LocalX >= to_unsigned(HANDLE_R_X0, COORD_BW) AND
-          LocalX < to_unsigned(HANDLE_R_X1, COORD_BW) AND
-          LocalY >= to_unsigned(HANDLE_Y0, COORD_BW) AND
-          LocalY < to_unsigned(HANDLE_Y1, COORD_BW)) THEN
-        RedxSO <= HANDLE_R; GreenxSO <= HANDLE_G; BluexSO <= HANDLE_B;
+        LocalX < to_unsigned(HANDLE_R_X1, COORD_BW) AND
+        LocalY >= to_unsigned(HANDLE_Y0, COORD_BW) AND
+        LocalY < to_unsigned(HANDLE_Y1, COORD_BW)) THEN
+        RedxSO <= HANDLE_R;
+        GreenxSO <= HANDLE_G;
+        BluexSO <= HANDLE_B;
       END IF;
 
       -- Main pot body
       IF (LocalX >= to_unsigned(POT_X0, COORD_BW) AND
-          LocalX < to_unsigned(POT_X1, COORD_BW) AND
-          LocalY >= to_unsigned(POT_Y0, COORD_BW) AND
-          LocalY < to_unsigned(POT_Y1, COORD_BW)) THEN
-        RedxSO <= POT_BASE_R; GreenxSO <= POT_BASE_G; BluexSO <= POT_BASE_B;
+        LocalX < to_unsigned(POT_X1, COORD_BW) AND
+        LocalY >= to_unsigned(POT_Y0, COORD_BW) AND
+        LocalY < to_unsigned(POT_Y1, COORD_BW)) THEN
+        RedxSO <= POT_BASE_R;
+        GreenxSO <= POT_BASE_G;
+        BluexSO <= POT_BASE_B;
       END IF;
 
       -- Pot shading (left edge highlight)
       IF (LocalX >= to_unsigned(POT_X0, COORD_BW) AND
-          LocalX < to_unsigned(POT_X0 + TILE, COORD_BW) AND
-          LocalY >= to_unsigned(POT_Y0 + TILE, COORD_BW) AND
-          LocalY < to_unsigned(POT_Y1 - TILE, COORD_BW)) THEN
-        RedxSO <= POT_LIGHT_R; GreenxSO <= POT_LIGHT_G; BluexSO <= POT_LIGHT_B;
+        LocalX < to_unsigned(POT_X0 + TILE, COORD_BW) AND
+        LocalY >= to_unsigned(POT_Y0 + TILE, COORD_BW) AND
+        LocalY < to_unsigned(POT_Y1 - TILE, COORD_BW)) THEN
+        RedxSO <= POT_LIGHT_R;
+        GreenxSO <= POT_LIGHT_G;
+        BluexSO <= POT_LIGHT_B;
       END IF;
 
       -- Pot shadow (bottom section)
       IF (LocalX >= to_unsigned(POT_X0, COORD_BW) AND
-          LocalX < to_unsigned(POT_X1, COORD_BW) AND
-          LocalY >= to_unsigned(POT_Y1 - 2*TILE, COORD_BW) AND
-          LocalY < to_unsigned(POT_Y1, COORD_BW)) THEN
-        RedxSO <= POT_DARK_R; GreenxSO <= POT_DARK_G; BluexSO <= POT_DARK_B;
+        LocalX < to_unsigned(POT_X1, COORD_BW) AND
+        LocalY >= to_unsigned(POT_Y1 - 2 * TILE, COORD_BW) AND
+        LocalY < to_unsigned(POT_Y1, COORD_BW)) THEN
+        RedxSO <= POT_DARK_R;
+        GreenxSO <= POT_DARK_G;
+        BluexSO <= POT_DARK_B;
       END IF;
 
       -- Base/feet
       IF (LocalX >= to_unsigned(POT_X0 + TILE, COORD_BW) AND
-          LocalX < to_unsigned(POT_X1 - TILE, COORD_BW) AND
-          LocalY >= to_unsigned(BASE_Y0, COORD_BW) AND
-          LocalY < to_unsigned(BASE_Y1, COORD_BW)) THEN
-        RedxSO <= POT_DARK_R; GreenxSO <= POT_DARK_G; BluexSO <= POT_DARK_B;
+        LocalX < to_unsigned(POT_X1 - TILE, COORD_BW) AND
+        LocalY >= to_unsigned(BASE_Y0, COORD_BW) AND
+        LocalY < to_unsigned(BASE_Y1, COORD_BW)) THEN
+        RedxSO <= POT_DARK_R;
+        GreenxSO <= POT_DARK_G;
+        BluexSO <= POT_DARK_B;
       END IF;
 
       -- Melted cheese surface
       IF (LocalX >= to_unsigned(CHEESE_X0, COORD_BW) AND
-          LocalX < to_unsigned(CHEESE_X1, COORD_BW) AND
-          LocalY >= to_unsigned(CHEESE_Y0, COORD_BW) AND
-          LocalY < to_unsigned(CHEESE_Y1, COORD_BW)) THEN
-        RedxSO <= CHEESE_R; GreenxSO <= CHEESE_G; BluexSO <= CHEESE_B;
+        LocalX < to_unsigned(CHEESE_X1, COORD_BW) AND
+        LocalY >= to_unsigned(CHEESE_Y0, COORD_BW) AND
+        LocalY < to_unsigned(CHEESE_Y1, COORD_BW)) THEN
+        RedxSO <= CHEESE_R;
+        GreenxSO <= CHEESE_G;
+        BluexSO <= CHEESE_B;
       END IF;
 
       -- Cheese bubbles (3 spots)
       IF (LocalY >= to_unsigned(CHEESE_Y0 + TILE, COORD_BW) AND
-          LocalY < to_unsigned(CHEESE_Y0 + 2*TILE, COORD_BW)) THEN
-        IF (LocalX >= to_unsigned(CHEESE_X0 + 4*TILE, COORD_BW) AND
-            LocalX < to_unsigned(CHEESE_X0 + 5*TILE, COORD_BW)) THEN
-          RedxSO <= CHEESE_HI_R; GreenxSO <= CHEESE_HI_G; BluexSO <= CHEESE_HI_B;
+        LocalY < to_unsigned(CHEESE_Y0 + 2 * TILE, COORD_BW)) THEN
+        IF (LocalX >= to_unsigned(CHEESE_X0 + 4 * TILE, COORD_BW) AND
+          LocalX < to_unsigned(CHEESE_X0 + 5 * TILE, COORD_BW)) THEN
+          RedxSO <= CHEESE_HI_R;
+          GreenxSO <= CHEESE_HI_G;
+          BluexSO <= CHEESE_HI_B;
         END IF;
-        IF (LocalX >= to_unsigned(CHEESE_X0 + 9*TILE, COORD_BW) AND
-            LocalX < to_unsigned(CHEESE_X0 + 10*TILE, COORD_BW)) THEN
-          RedxSO <= CHEESE_HI_R; GreenxSO <= CHEESE_HI_G; BluexSO <= CHEESE_HI_B;
+        IF (LocalX >= to_unsigned(CHEESE_X0 + 9 * TILE, COORD_BW) AND
+          LocalX < to_unsigned(CHEESE_X0 + 10 * TILE, COORD_BW)) THEN
+          RedxSO <= CHEESE_HI_R;
+          GreenxSO <= CHEESE_HI_G;
+          BluexSO <= CHEESE_HI_B;
         END IF;
-        IF (LocalX >= to_unsigned(CHEESE_X0 + 14*TILE, COORD_BW) AND
-            LocalX < to_unsigned(CHEESE_X0 + 15*TILE, COORD_BW)) THEN
-          RedxSO <= CHEESE_HI_R; GreenxSO <= CHEESE_HI_G; BluexSO <= CHEESE_HI_B;
+        IF (LocalX >= to_unsigned(CHEESE_X0 + 14 * TILE, COORD_BW) AND
+          LocalX < to_unsigned(CHEESE_X0 + 15 * TILE, COORD_BW)) THEN
+          RedxSO <= CHEESE_HI_R;
+          GreenxSO <= CHEESE_HI_G;
+          BluexSO <= CHEESE_HI_B;
         END IF;
       END IF;
 
       -- Rim highlight
       IF (LocalX >= to_unsigned(POT_X0, COORD_BW) AND
-          LocalX < to_unsigned(POT_X1, COORD_BW) AND
-          LocalY >= to_unsigned(POT_Y0, COORD_BW) AND
-          LocalY < to_unsigned(POT_Y0 + TILE, COORD_BW)) THEN
-        RedxSO <= POT_LIGHT_R; GreenxSO <= POT_LIGHT_G; BluexSO <= POT_LIGHT_B;
+        LocalX < to_unsigned(POT_X1, COORD_BW) AND
+        LocalY >= to_unsigned(POT_Y0, COORD_BW) AND
+        LocalY < to_unsigned(POT_Y0 + TILE, COORD_BW)) THEN
+        RedxSO <= POT_LIGHT_R;
+        GreenxSO <= POT_LIGHT_G;
+        BluexSO <= POT_LIGHT_B;
       END IF;
 
     END IF;
