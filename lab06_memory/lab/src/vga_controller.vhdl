@@ -132,8 +132,6 @@ BEGIN
       -- Default idle values on reset
       HSxSO <= '0';
       VSxSO <= '0';
-      XCoordxDO <= (OTHERS => '0');
-      YCoordxDO <= (OTHERS => '0');
       RedxSO <= (OTHERS => '0');
       GreenxSO <= (OTHERS => '0');
       BluexSO <= (OTHERS => '0');
@@ -142,17 +140,14 @@ BEGIN
       -- Register sync outputs
       HSxSO <= HS_comb;
       VSxSO <= VS_comb;
-
-      -- Register coordinates (raw counters for now)
-      XCoordxDO <= PixelX_xS;
-      YCoordxDO <= LineY_xS;
-
       -- Color Output
       RedxSO <= Red_comb;
       GreenxSO <= Green_comb;
       BluexSO <= Blue_comb;
     END IF;
   END PROCESS;
+  XCoordxDO <= PixelX_xS;
+  YCoordxDO <= LineY_xS;
 
 END rtl;
 --=============================================================================
