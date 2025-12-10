@@ -109,30 +109,25 @@ PACKAGE dsd_prj_pkg IS
   -- Y position (in screen coordinates) where the ball should "hit" the caquelon
   -- We take the top of the cheese/body: one TILE below the top of the sprite.
   CONSTANT PLATE_COLLISION_Y : NATURAL := VS_DISPLAY - PLATE_HEIGHT + TILE_SIZE;
+
   -------------------------------------------------------------------------------
-  -- Broccoli sprite palette (simple 4-bit RGB constants)
-  -- Index 0 = transparent (do not draw)
+  -- Potato sprite palette (4-bit RGB)
   -------------------------------------------------------------------------------
+  -- Dark brown (border / spots)
+  CONSTANT POT_R_DARK  : STD_LOGIC_VECTOR(COLOR_BW - 1 DOWNTO 0) := "0110";
+  CONSTANT POT_G_DARK  : STD_LOGIC_VECTOR(COLOR_BW - 1 DOWNTO 0) := "0011";
+  CONSTANT POT_B_DARK  : STD_LOGIC_VECTOR(COLOR_BW - 1 DOWNTO 0) := "0001";
 
-  -- DARK GREEN
-  CONSTANT BROC_R1 : STD_LOGIC_VECTOR(COLOR_BW - 1 DOWNTO 0) := "0001";
-  CONSTANT BROC_G1 : STD_LOGIC_VECTOR(COLOR_BW - 1 DOWNTO 0) := "0110";
-  CONSTANT BROC_B1 : STD_LOGIC_VECTOR(COLOR_BW - 1 DOWNTO 0) := "0010";
+  -- Medium brown (main body)
+  CONSTANT POT_R_MID   : STD_LOGIC_VECTOR(COLOR_BW - 1 DOWNTO 0) := "1010";
+  CONSTANT POT_G_MID   : STD_LOGIC_VECTOR(COLOR_BW - 1 DOWNTO 0) := "0111";
+  CONSTANT POT_B_MID   : STD_LOGIC_VECTOR(COLOR_BW - 1 DOWNTO 0) := "0001";
 
-  -- MEDIUM GREEN
-  CONSTANT BROC_R2 : STD_LOGIC_VECTOR(COLOR_BW - 1 DOWNTO 0) := "0010";
-  CONSTANT BROC_G2 : STD_LOGIC_VECTOR(COLOR_BW - 1 DOWNTO 0) := "1000";
-  CONSTANT BROC_B2 : STD_LOGIC_VECTOR(COLOR_BW - 1 DOWNTO 0) := "0010";
+  -- Light yellow (highlight area)
+  CONSTANT POT_R_LIGHT : STD_LOGIC_VECTOR(COLOR_BW - 1 DOWNTO 0) := "1110";
+  CONSTANT POT_G_LIGHT : STD_LOGIC_VECTOR(COLOR_BW - 1 DOWNTO 0) := "1110";
+  CONSTANT POT_B_LIGHT : STD_LOGIC_VECTOR(COLOR_BW - 1 DOWNTO 0) := "1000";
 
-  -- LIGHT GREEN (outer leaves)
-  CONSTANT BROC_R3 : STD_LOGIC_VECTOR(COLOR_BW - 1 DOWNTO 0) := "0011";
-  CONSTANT BROC_G3 : STD_LOGIC_VECTOR(COLOR_BW - 1 DOWNTO 0) := "1111";
-  CONSTANT BROC_B3 : STD_LOGIC_VECTOR(COLOR_BW - 1 DOWNTO 0) := "0001";
-
-  -- STEM COLOR (yellow-green)
-  CONSTANT BROC_R4 : STD_LOGIC_VECTOR(COLOR_BW - 1 DOWNTO 0) := "0011";
-  CONSTANT BROC_G4 : STD_LOGIC_VECTOR(COLOR_BW - 1 DOWNTO 0) := "1111";
-  CONSTANT BROC_B4 : STD_LOGIC_VECTOR(COLOR_BW - 1 DOWNTO 0) := "0010";
   -------------------------------------------------------------------------------
   -- Lab 8 parameters
   -------------------------------------------------------------------------------
