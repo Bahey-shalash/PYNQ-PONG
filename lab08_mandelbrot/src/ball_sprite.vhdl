@@ -29,106 +29,167 @@ ENTITY ball_sprite IS
     );
 END ENTITY ball_sprite;
 
-ARCHITECTURE rtl OF ball_sprite IS
+AARCHITECTURE rtl OF ball_sprite IS
 
     ---------------------------------------------------------------------------
-    -- Broccoli sprite layout (offsets inside the 28×28 sprite)
+    -- Potato sprite layout inside the 28×28 sprite
+    -- (small oval-ish potato, centred)
     ---------------------------------------------------------------------------
+    CONSTANT POT_BODY_X0   : NATURAL := 4;
+    CONSTANT POT_BODY_X1   : NATURAL := 24;
+    CONSTANT POT_BODY_Y0   : NATURAL := 8;
+    CONSTANT POT_BODY_Y1   : NATURAL := 20;
 
-    -- Full canopy default area (roughly the whole 28×18 top)
-    CONSTANT BROC_CANOPY_Y1 : NATURAL := 18;
+    -- Top highlight patch
+    CONSTANT POT_HI_X0     : NATURAL := 9;
+    CONSTANT POT_HI_X1     : NATURAL := 18;
+    CONSTANT POT_HI_Y0     : NATURAL := 9;
+    CONSTANT POT_HI_Y1     : NATURAL := 13;
 
-    -- Dark inner region (big central blob)
-    CONSTANT BROC_DARK_X0 : NATURAL := 4;
-    CONSTANT BROC_DARK_X1 : NATURAL := 24;
-    CONSTANT BROC_DARK_Y0 : NATURAL := 4;
-    CONSTANT BROC_DARK_Y1 : NATURAL := 20;
+    -- Bottom shadow band
+    CONSTANT POT_SHADOW_Y0 : NATURAL := 16;
+    CONSTANT POT_SHADOW_Y1 : NATURAL := 20;
 
-    -- Light highlight region (top-right-ish)
-    CONSTANT BROC_LIGHT_X0 : NATURAL := 8;
-    CONSTANT BROC_LIGHT_X1 : NATURAL := 20;
-    CONSTANT BROC_LIGHT_Y0 : NATURAL := 8;
-    CONSTANT BROC_LIGHT_Y1 : NATURAL := 16;
+    -- Left and right side darkening
+    CONSTANT POT_SIDE_L_X1 : NATURAL := 8;
+    CONSTANT POT_SIDE_R_X0 : NATURAL := 20;
 
-    -- Stem region (bottom center)
-    CONSTANT BROC_STEM_X0 : NATURAL := 12;
-    CONSTANT BROC_STEM_X1 : NATURAL := 16;
-    CONSTANT BROC_STEM_Y0 : NATURAL := 18;
-    CONSTANT BROC_STEM_Y1 : NATURAL := 28;
+    -- A few small dark “eyes”
+    CONSTANT POT_SPOT1_X0  : NATURAL := 10;
+    CONSTANT POT_SPOT1_X1  : NATURAL := 12;
+    CONSTANT POT_SPOT1_Y0  : NATURAL := 14;
+    CONSTANT POT_SPOT1_Y1  : NATURAL := 16;
+
+    CONSTANT POT_SPOT2_X0  : NATURAL := 15;
+    CONSTANT POT_SPOT2_X1  : NATURAL := 17;
+    CONSTANT POT_SPOT2_Y0  : NATURAL := 11;
+    CONSTANT POT_SPOT2_Y1  : NATURAL := 13;
+
+    CONSTANT POT_SPOT3_X0  : NATURAL := 18;
+    CONSTANT POT_SPOT3_X1  : NATURAL := 20;
+    CONSTANT POT_SPOT3_Y0  : NATURAL := 15;
+    CONSTANT POT_SPOT3_Y1  : NATURAL := 17;
 
 BEGIN
 
     ---------------------------------------------------------------------------
-    -- Combinational broccoli drawing
+    -- Combinational potato drawing
     ---------------------------------------------------------------------------
-    p_broccoli : PROCESS (
+    p_potato : PROCESS (
         XCoordxDI, YCoordxDI,
         BallXxDI, BallYxDI,
         BGRedxSI, BGGreenxSI, BGBluexSI
         )
     BEGIN
         -- Default: transparent → keep background
-        RedxSO <= BGRedxSI;
+        RedxSO   <= BGRedxSI;
         GreenxSO <= BGGreenxSI;
-        BluexSO <= BGBluexSI;
+        BluexSO  <= BGBluexSI;
 
         -------------------------------------------------------------------------
-        -- Check bounding box of broccoli sprite (28x28)
+        -- Check bounding box of sprite (28x28 around BallX/BallY)
         -------------------------------------------------------------------------
         IF (XCoordxDI >= BallXxDI AND
-            XCoordxDI < BallXxDI + to_unsigned(BALL_WIDTH, COORD_BW) AND
+            XCoordxDI <  BallXxDI + to_unsigned(BALL_WIDTH,  COORD_BW) AND
             YCoordxDI >= BallYxDI AND
-            YCoordxDI < BallYxDI + to_unsigned(BALL_HEIGHT, COORD_BW)) THEN
+            YCoordxDI <  BallYxDI + to_unsigned(BALL_HEIGHT, COORD_BW)) THEN
 
             ---------------------------------------------------------------------
-            -- Default canopy (medium green)
+            -- Main potato body (medium brown, small oval-ish area)
             ---------------------------------------------------------------------
-            IF (YCoordxDI < BallYxDI + to_unsigned(BROC_CANOPY_Y1, COORD_BW)) THEN
-                RedxSO <= BROC_R2;
-                GreenxSO <= BROC_G2;
-                BluexSO <= BROC_B2;
+            IF (XCoordxDI >= BallXxDI + to_unsigned(POT_BODY_X0, COORD_BW) AND
+                XCoordxDI <  BallXxDI + to_unsigned(POT_BODY_X1, COORD_BW) AND
+                YCoordxDI >= BallYxDI + to_unsigned(POT_BODY_Y0, COORD_BW) AND
+                YCoordxDI <  BallYxDI + to_unsigned(POT_BODY_Y1, COORD_BW)) THEN
+
+                RedxSO   <= POT_R_MID;
+                GreenxSO <= POT_G_MID;
+                BluexSO  <= POT_B_MID;
             END IF;
 
             ---------------------------------------------------------------------
-            -- Dark inner patch
+            -- Top highlight (light yellow-ish)
             ---------------------------------------------------------------------
-            IF (XCoordxDI >= BallXxDI + to_unsigned(BROC_DARK_X0, COORD_BW) AND
-                XCoordxDI < BallXxDI + to_unsigned(BROC_DARK_X1, COORD_BW) AND
-                YCoordxDI >= BallYxDI + to_unsigned(BROC_DARK_Y0, COORD_BW) AND
-                YCoordxDI < BallYxDI + to_unsigned(BROC_DARK_Y1, COORD_BW)) THEN
+            IF (XCoordxDI >= BallXxDI + to_unsigned(POT_HI_X0, COORD_BW) AND
+                XCoordxDI <  BallXxDI + to_unsigned(POT_HI_X1, COORD_BW) AND
+                YCoordxDI >= BallYxDI + to_unsigned(POT_HI_Y0, COORD_BW) AND
+                YCoordxDI <  BallYxDI + to_unsigned(POT_HI_Y1, COORD_BW)) THEN
 
-                RedxSO <= BROC_R1;
-                GreenxSO <= BROC_G1;
-                BluexSO <= BROC_B1;
+                RedxSO   <= POT_R_LIGHT;
+                GreenxSO <= POT_G_LIGHT;
+                BluexSO  <= POT_B_LIGHT;
             END IF;
 
             ---------------------------------------------------------------------
-            -- Light highlight patch
+            -- Bottom shadow band (darker brown)
             ---------------------------------------------------------------------
-            IF (XCoordxDI >= BallXxDI + to_unsigned(BROC_LIGHT_X0, COORD_BW) AND
-                XCoordxDI < BallXxDI + to_unsigned(BROC_LIGHT_X1, COORD_BW) AND
-                YCoordxDI >= BallYxDI + to_unsigned(BROC_LIGHT_Y0, COORD_BW) AND
-                YCoordxDI < BallYxDI + to_unsigned(BROC_LIGHT_Y1, COORD_BW)) THEN
+            IF (XCoordxDI >= BallXxDI + to_unsigned(POT_BODY_X0, COORD_BW) AND
+                XCoordxDI <  BallXxDI + to_unsigned(POT_BODY_X1, COORD_BW) AND
+                YCoordxDI >= BallYxDI + to_unsigned(POT_SHADOW_Y0, COORD_BW) AND
+                YCoordxDI <  BallYxDI + to_unsigned(POT_SHADOW_Y1, COORD_BW)) THEN
 
-                RedxSO <= BROC_R3;
-                GreenxSO <= BROC_G3;
-                BluexSO <= BROC_B3;
+                RedxSO   <= POT_R_DARK;
+                GreenxSO <= POT_G_DARK;
+                BluexSO  <= POT_B_DARK;
             END IF;
 
             ---------------------------------------------------------------------
-            -- Stem (bottom)
+            -- Side darkening (left and right to make it more oval)
             ---------------------------------------------------------------------
-            IF (XCoordxDI >= BallXxDI + to_unsigned(BROC_STEM_X0, COORD_BW) AND
-                XCoordxDI < BallXxDI + to_unsigned(BROC_STEM_X1, COORD_BW) AND
-                YCoordxDI >= BallYxDI + to_unsigned(BROC_STEM_Y0, COORD_BW) AND
-                YCoordxDI < BallYxDI + to_unsigned(BROC_STEM_Y1, COORD_BW)) THEN
+            IF (XCoordxDI <  BallXxDI + to_unsigned(POT_SIDE_L_X1, COORD_BW) AND
+                XCoordxDI >= BallXxDI + to_unsigned(POT_BODY_X0, COORD_BW) AND
+                YCoordxDI >= BallYxDI + to_unsigned(POT_BODY_Y0, COORD_BW) AND
+                YCoordxDI <  BallYxDI + to_unsigned(POT_BODY_Y1, COORD_BW)) THEN
 
-                RedxSO <= BROC_R4;
-                GreenxSO <= BROC_G4;
-                BluexSO <= BROC_B4;
+                RedxSO   <= POT_R_DARK;
+                GreenxSO <= POT_G_DARK;
+                BluexSO  <= POT_B_DARK;
+            END IF;
+
+            IF (XCoordxDI >= BallXxDI + to_unsigned(POT_SIDE_R_X0, COORD_BW) AND
+                XCoordxDI <  BallXxDI + to_unsigned(POT_BODY_X1, COORD_BW) AND
+                YCoordxDI >= BallYxDI + to_unsigned(POT_BODY_Y0, COORD_BW) AND
+                YCoordxDI <  BallYxDI + to_unsigned(POT_BODY_Y1, COORD_BW)) THEN
+
+                RedxSO   <= POT_R_DARK;
+                GreenxSO <= POT_G_DARK;
+                BluexSO  <= POT_B_DARK;
+            END IF;
+
+            ---------------------------------------------------------------------
+            -- Small dark “eyes” on top of everything
+            ---------------------------------------------------------------------
+            IF (XCoordxDI >= BallXxDI + to_unsigned(POT_SPOT1_X0, COORD_BW) AND
+                XCoordxDI <  BallXxDI + to_unsigned(POT_SPOT1_X1, COORD_BW) AND
+                YCoordxDI >= BallYxDI + to_unsigned(POT_SPOT1_Y0, COORD_BW) AND
+                YCoordxDI <  BallYxDI + to_unsigned(POT_SPOT1_Y1, COORD_BW)) THEN
+
+                RedxSO   <= POT_R_DARK;
+                GreenxSO <= POT_G_DARK;
+                BluexSO  <= POT_B_DARK;
+            END IF;
+
+            IF (XCoordxDI >= BallXxDI + to_unsigned(POT_SPOT2_X0, COORD_BW) AND
+                XCoordxDI <  BallXxDI + to_unsigned(POT_SPOT2_X1, COORD_BW) AND
+                YCoordxDI >= BallYxDI + to_unsigned(POT_SPOT2_Y0, COORD_BW) AND
+                YCoordxDI <  BallYxDI + to_unsigned(POT_SPOT2_Y1, COORD_BW)) THEN
+
+                RedxSO   <= POT_R_DARK;
+                GreenxSO <= POT_G_DARK;
+                BluexSO  <= POT_B_DARK;
+            END IF;
+
+            IF (XCoordxDI >= BallXxDI + to_unsigned(POT_SPOT3_X0, COORD_BW) AND
+                XCoordxDI <  BallXxDI + to_unsigned(POT_SPOT3_X1, COORD_BW) AND
+                YCoordxDI >= BallYxDI + to_unsigned(POT_SPOT3_Y0, COORD_BW) AND
+                YCoordxDI <  BallYxDI + to_unsigned(POT_SPOT3_Y1, COORD_BW)) THEN
+
+                RedxSO   <= POT_R_DARK;
+                GreenxSO <= POT_G_DARK;
+                BluexSO  <= POT_B_DARK;
             END IF;
 
         END IF; -- bounding box
-    END PROCESS p_broccoli;
+    END PROCESS p_potato;
 
 END ARCHITECTURE rtl;
