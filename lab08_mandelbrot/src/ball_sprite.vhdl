@@ -1,7 +1,7 @@
 --=============================================================================
 -- @file ball_sprite.vhdl
 --=============================================================================
--- Draws the "ball" as a Minecraft potato sprite on top of a background.
+-- Draws the "ball" as a Minecraft potato like sprite on top of a background.
 --=============================================================================
 
 LIBRARY ieee;
@@ -95,19 +95,30 @@ ARCHITECTURE rtl OF ball_sprite IS
 
     CONSTANT POT_SIZE : NATURAL := 32;
 
+    ---------------------------------------------------------------------------
+    -- Internal signals for sprite coordinates and pixel value
+    ---------------------------------------------------------------------------
+    SIGNAL SprXxD : unsigned(COORD_BW - 1 DOWNTO 0);
+    SIGNAL SprYxD : unsigned(COORD_BW - 1 DOWNTO 0);
+    SIGNAL PixelValuexD : INTEGER RANGE 0 TO 4;
+
 BEGIN
+
+    ---------------------------------------------------------------------------
+    -- Compute sprite-local coordinates
+    ---------------------------------------------------------------------------
+    SprXxD <= XCoordxDI - BallXxDI;
+    SprYxD <= YCoordxDI - BallYxDI;
+
+    ---------------------------------------------------------------------------
+    -- Lookup pixel value from ROM
+    ---------------------------------------------------------------------------
+    PixelValuexD <= POTATO_ROM(to_integer(SprYxD))(to_integer(SprXxD));
 
     ---------------------------------------------------------------------------
     -- Pixel-accurate 32x32 potato renderer
     ---------------------------------------------------------------------------
-    p_potato : PROCESS (
-        XCoordxDI, YCoordxDI,
-        BallXxDI, BallYxDI,
-        BGRedxSI, BGGreenxSI, BGBluexSI
-        )
-        VARIABLE spr_x : INTEGER;
-        VARIABLE spr_y : INTEGER;
-        VARIABLE pix : INTEGER;
+    p_potato : PROCESS (ALL)
     BEGIN
         -- Default background
         RedxSO <= BGRedxSI;
@@ -120,12 +131,7 @@ BEGIN
             YCoordxDI >= BallYxDI AND
             YCoordxDI < BallYxDI + to_unsigned(POT_SIZE, COORD_BW)) THEN
 
-            spr_x := to_integer(XCoordxDI - BallXxDI);
-            spr_y := to_integer(YCoordxDI - BallYxDI);
-
-            pix := POTATO_ROM(spr_y)(spr_x);
-
-            CASE pix IS
+            CASE PixelValuexD IS
                 WHEN 1 =>
                     -- Dark brown outline
                     RedxSO <= "0101";

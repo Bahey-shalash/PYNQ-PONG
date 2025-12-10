@@ -110,10 +110,10 @@ ARCHITECTURE rtl OF text_display IS
       WHEN 'B' => IF (x < 3 AND y < 5) OR (y = 0) OR (y = 2 AND x < 2) OR (y = 4 AND x < 2) OR (x = 2 AND y /= 2) THEN
         RETURN '1';
     END IF;
-  WHEN 'a' => IF (y >= 2) AND ((y = 2 AND x < 3) OR (x = 2) OR (y = 4 AND x < 3)) THEN
+    WHEN 'a' => IF (y >= 2) AND ((y = 2 AND x < 3) OR (x = 2) OR (y = 4 AND x < 3)) THEN
     RETURN '1';
   END IF;
-WHEN 'h' => IF (x = 0) OR (y = 2 AND x > 0 AND x < 3) OR (x = 2 AND y > 2) THEN
+  WHEN 'h' => IF (x = 0) OR (y = 2 AND x > 0 AND x < 3) OR (x = 2 AND y > 2) THEN
   RETURN '1';
 END IF;
 WHEN 'e' => IF (y >= 2) AND ((y = 2 OR y = 4) OR (x = 0) OR (x = 2 AND y = 3)) THEN

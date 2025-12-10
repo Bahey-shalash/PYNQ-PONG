@@ -108,28 +108,9 @@ PACKAGE dsd_prj_pkg IS
   CONSTANT PLATE_COLLISION_Y : NATURAL := VS_DISPLAY - PLATE_HEIGHT + TILE_SIZE;
 
   -------------------------------------------------------------------------------
-  -- Potato sprite palette (4-bit RGB) - Updated for more accurate Minecraft colors
-  -------------------------------------------------------------------------------
-  -- Dark brown (border / outline)
-  CONSTANT POT_R_DARK : STD_LOGIC_VECTOR(COLOR_BW - 1 DOWNTO 0) := "0101";
-  CONSTANT POT_G_DARK : STD_LOGIC_VECTOR(COLOR_BW - 1 DOWNTO 0) := "0010";
-  CONSTANT POT_B_DARK : STD_LOGIC_VECTOR(COLOR_BW - 1 DOWNTO 0) := "0001";
-
-  -- Medium tan (main body)
-  CONSTANT POT_R_MID : STD_LOGIC_VECTOR(COLOR_BW - 1 DOWNTO 0) := "1100";
-  CONSTANT POT_G_MID : STD_LOGIC_VECTOR(COLOR_BW - 1 DOWNTO 0) := "1000";
-  CONSTANT POT_B_MID : STD_LOGIC_VECTOR(COLOR_BW - 1 DOWNTO 0) := "0011";
-
-  -- Light tan (highlight area)
-  CONSTANT POT_R_LIGHT : STD_LOGIC_VECTOR(COLOR_BW - 1 DOWNTO 0) := "1111";
-  CONSTANT POT_G_LIGHT : STD_LOGIC_VECTOR(COLOR_BW - 1 DOWNTO 0) := "1100";
-  CONSTANT POT_B_LIGHT : STD_LOGIC_VECTOR(COLOR_BW - 1 DOWNTO 0) := "0110";
-
-  -------------------------------------------------------------------------------
-  -- Lab 8 parameters
+  -- Mandelbrot parameters (lab 8)
   -------------------------------------------------------------------------------
 
-  -- Mandelbrot parameters
   -- Use QNi.Nf notation, with Ni being number of integer bits WITH sign and Nf number of fractional bits
   -- Use UQNi.Nf notation for unsigned, with Ni being just the number of integer bits WITHOUT sign
   CONSTANT N_INT : NATURAL := 3; -- # Integer bits (plus sign-bit)
@@ -160,5 +141,63 @@ PACKAGE dsd_prj_pkg IS
   -- Game over text positioning
   CONSTANT TEXT_CHAR_WIDTH : NATURAL := 8;
   CONSTANT TEXT_CHAR_HEIGHT : NATURAL := 12;
+
+  CONSTANT TILE : NATURAL := TILE_SIZE; --Shorthand for tile-based layout
+  CONSTANT SPR_W : NATURAL := PLATE_WIDTH; -- Sprite width
+  CONSTANT SPR_H : NATURAL := PLATE_HEIGHT; -- Sprite height
+
+  -- Pot dimensions (wider, rounder caquelon)
+  CONSTANT POT_X0 : NATURAL := 2 * TILE;
+  CONSTANT POT_X1 : NATURAL := SPR_W - 2 * TILE;
+  CONSTANT POT_Y0 : NATURAL := 2 * TILE;
+  CONSTANT POT_Y1 : NATURAL := SPR_H - 3 * TILE;
+
+  -- Handle dimensions
+  CONSTANT HANDLE_Y0 : NATURAL := 4 * TILE;
+  CONSTANT HANDLE_Y1 : NATURAL := 7 * TILE;
+  CONSTANT HANDLE_L_X0 : NATURAL := 0;
+  CONSTANT HANDLE_L_X1 : NATURAL := 2 * TILE;
+  CONSTANT HANDLE_R_X0 : NATURAL := SPR_W - 2 * TILE;
+  CONSTANT HANDLE_R_X1 : NATURAL := SPR_W;
+
+  -- Cheese surface
+  CONSTANT CHEESE_X0 : NATURAL := POT_X0 + 2 * TILE;
+  CONSTANT CHEESE_X1 : NATURAL := POT_X1 - 2 * TILE;
+  CONSTANT CHEESE_Y0 : NATURAL := POT_Y0;
+  CONSTANT CHEESE_Y1 : NATURAL := POT_Y0 + 4 * TILE;
+
+  -- Base/feet
+  CONSTANT BASE_Y0 : NATURAL := POT_Y1;
+  CONSTANT BASE_Y1 : NATURAL := SPR_H;
+
+  -- Color palette for terracotta pot
+  CONSTANT POT_BASE_R : STD_LOGIC_VECTOR(COLOR_BW - 1 DOWNTO 0) := "1100";
+  CONSTANT POT_BASE_G : STD_LOGIC_VECTOR(COLOR_BW - 1 DOWNTO 0) := "0101";
+  CONSTANT POT_BASE_B : STD_LOGIC_VECTOR(COLOR_BW - 1 DOWNTO 0) := "0010";
+
+  CONSTANT POT_DARK_R : STD_LOGIC_VECTOR(COLOR_BW - 1 DOWNTO 0) := "1000";
+  CONSTANT POT_DARK_G : STD_LOGIC_VECTOR(COLOR_BW - 1 DOWNTO 0) := "0011";
+  CONSTANT POT_DARK_B : STD_LOGIC_VECTOR(COLOR_BW - 1 DOWNTO 0) := "0001";
+
+  CONSTANT POT_LIGHT_R : STD_LOGIC_VECTOR(COLOR_BW - 1 DOWNTO 0) := "1110";
+  CONSTANT POT_LIGHT_G : STD_LOGIC_VECTOR(COLOR_BW - 1 DOWNTO 0) := "0111";
+  CONSTANT POT_LIGHT_B : STD_LOGIC_VECTOR(COLOR_BW - 1 DOWNTO 0) := "0011";
+
+  -- Cheese colors
+  CONSTANT CHEESE_R : STD_LOGIC_VECTOR(COLOR_BW - 1 DOWNTO 0) := "1111";
+  CONSTANT CHEESE_G : STD_LOGIC_VECTOR(COLOR_BW - 1 DOWNTO 0) := "1101";
+  CONSTANT CHEESE_B : STD_LOGIC_VECTOR(COLOR_BW - 1 DOWNTO 0) := "0011";
+
+  CONSTANT CHEESE_HI_R : STD_LOGIC_VECTOR(COLOR_BW - 1 DOWNTO 0) := "1111";
+  CONSTANT CHEESE_HI_G : STD_LOGIC_VECTOR(COLOR_BW - 1 DOWNTO 0) := "1111";
+  CONSTANT CHEESE_HI_B : STD_LOGIC_VECTOR(COLOR_BW - 1 DOWNTO 0) := "0110";
+
+  -- Handle color (darker)
+  CONSTANT HANDLE_R : STD_LOGIC_VECTOR(COLOR_BW - 1 DOWNTO 0) := "0110";
+  CONSTANT HANDLE_G : STD_LOGIC_VECTOR(COLOR_BW - 1 DOWNTO 0) := "0010";
+  CONSTANT HANDLE_B : STD_LOGIC_VECTOR(COLOR_BW - 1 DOWNTO 0) := "0001";
+
+  CONSTANT PLATE_TOP_Y : unsigned(COORD_BW - 1 DOWNTO 0)
+  := VS_DISPLAY_U - to_unsigned(PLATE_HEIGHT, COORD_BW);
 
 END PACKAGE dsd_prj_pkg;

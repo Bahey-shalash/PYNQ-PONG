@@ -98,16 +98,7 @@ ARCHITECTURE rtl OF mandelbrot_top IS
   SIGNAL MandelbrotXxD : unsigned(COORD_BW - 1 DOWNTO 0);
   SIGNAL MandelbrotYxD : unsigned(COORD_BW - 1 DOWNTO 0);
   SIGNAL MandelbrotITERxD : unsigned(MEM_DATA_BW - 1 DOWNTO 0); -- Iteration number from Mandelbrot
-
-  -- Sprite colours (legacy constants, not strictly needed anymore)
-  CONSTANT PLATE_R : STD_LOGIC_VECTOR(COLOR_BW - 1 DOWNTO 0) := (OTHERS => '1'); -- magenta-ish
-  CONSTANT PLATE_G : STD_LOGIC_VECTOR(COLOR_BW - 1 DOWNTO 0) := (OTHERS => '0');
-  CONSTANT PLATE_B : STD_LOGIC_VECTOR(COLOR_BW - 1 DOWNTO 0) := (OTHERS => '1');
-
-  CONSTANT BALL_R : STD_LOGIC_VECTOR(COLOR_BW - 1 DOWNTO 0) := (OTHERS => '1');
-  CONSTANT BALL_G : STD_LOGIC_VECTOR(COLOR_BW - 1 DOWNTO 0) := (OTHERS => '1');
-  CONSTANT BALL_B : STD_LOGIC_VECTOR(COLOR_BW - 1 DOWNTO 0) := (OTHERS => '0'); -- yellow
-
+  
   -- Score and game state
   SIGNAL ScorexD : unsigned(11 DOWNTO 0);
   SIGNAL GameOverxS : STD_LOGIC;
