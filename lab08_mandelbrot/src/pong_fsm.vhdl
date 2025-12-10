@@ -41,7 +41,11 @@ ENTITY pong_fsm IS
     -- Ball and plate coordinates
     BallXxDO : OUT unsigned(COORD_BW - 1 DOWNTO 0);
     BallYxDO : OUT unsigned(COORD_BW - 1 DOWNTO 0);
-    PlateXxDO : OUT unsigned(COORD_BW - 1 DOWNTO 0)
+    PlateXxDO : OUT unsigned(COORD_BW - 1 DOWNTO 0);
+
+    -- Score output
+    ScorexDO : OUT unsigned(11 DOWNTO 0);
+    GameOverxSO : OUT STD_LOGIC
   );
 END pong_fsm;
 
@@ -50,7 +54,7 @@ END pong_fsm;
 --=============================================================================
 ARCHITECTURE rtl OF pong_fsm IS
 
-  TYPE PongFSM IS (STOPPED, STARTED);
+  TYPE PongFSM IS (STOPPED, STARTED, GAME_OVER);
 
   -- Plate registers
   SIGNAL PlateXPosxDN, PlateXPosxDP : unsigned(COORD_BW - 1 DOWNTO 0);
@@ -68,6 +72,10 @@ ARCHITECTURE rtl OF pong_fsm IS
 
   -- Button sampling
   SIGNAL LeftxBtn, RightxBtn : STD_LOGIC;
+
+  -- Score tracking
+  SIGNAL ScorexDN, ScorexDP : unsigned(11 DOWNTO 0);
+  SIGNAL HitDetectedxS : STD_LOGIC;
 
 BEGIN
   ---------------------------------------------------------------------------
@@ -90,6 +98,8 @@ BEGIN
       LeftxBtn <= '0';
       RightxBtn <= '0';
 
+      ScorexDP <= (OTHERS => '0');
+
     ELSIF rising_edge(CLKxCI) THEN
       IF VSEdgexSI = '1' THEN
         -- sample buttons once per frame
@@ -104,9 +114,22 @@ BEGIN
         BALLYxDP <= BALLYxDN;
         BallDirX_DP <= BallDirX_DN;
         BallDirY_DP <= BallDirY_DN;
+
+        ScorexDP <= ScorexDN;
       END IF;
     END IF;
   END PROCESS;
+
+  ---------------------------------------------------------------------------
+  -- Hit detection for scoring
+  ---------------------------------------------------------------------------
+  HitDetectedxS <= '1' WHEN
+    (BALLYxDP >= to_unsigned(PLATE_COLLISION_Y - BALL_HEIGHT, COORD_BW) AND
+    BALLXxDP + to_unsigned(BALL_WIDTH, COORD_BW) >= PlateXPosxDP AND
+    BALLXxDP <= PlateXPosxDP + to_unsigned(PLATE_WIDTH, COORD_BW) AND
+    BallDirY_DP = '1') -- Only count when ball is moving down
+    ELSE
+    '0';
 
   ---------------------------------------------------------------------------
   -- Combinational next-state logic
@@ -122,6 +145,8 @@ BEGIN
     BallDirX_DN <= BallDirX_DP;
     BallDirY_DN <= BallDirY_DP;
 
+    ScorexDN <= ScorexDP;
+
     CASE PONGSTATExDP IS
 
         -----------------------------------------------------------------------
@@ -133,6 +158,8 @@ BEGIN
         BALLYxDN <= to_unsigned(VS_DISPLAY/2, COORD_BW);
         BallDirX_DN <= '1'; -- right
         BallDirY_DN <= '0'; -- up
+
+        ScorexDN <= (OTHERS => '0'); -- Reset score
 
         IF LeftxBtn = '1' AND RightxBtn = '1' THEN
           PONGSTATExDN <= STARTED;
@@ -189,9 +216,14 @@ BEGIN
             (BALLXxDP <= PlateXPosxDP + to_unsigned(PLATE_WIDTH, COORD_BW)) THEN
             -- Hit paddle ? bounce up
             BallDirY_DN <= '0';
+
+            IF HitDetectedxS = '1' AND ScorexDP < to_unsigned(SCORE_MAX, 12) THEN
+              ScorexDN <= ScorexDP + 1;
+            END IF;
+
           ELSE
-            -- Missed paddle ? stop game
-            PONGSTATExDN <= STOPPED;
+            -- Missed paddle ? Game over
+            PONGSTATExDN <= GAME_OVER;
           END IF;
 
         END IF;
@@ -211,7 +243,18 @@ BEGIN
         ELSE
           BALLYxDN <= BALLYxDP - to_unsigned(BALL_STEP_Y, COORD_BW);
         END IF;
+        -----------------------------------------------------------------------
+        -- GAME_OVER: display score and wait for restart
+        -----------------------------------------------------------------------
+      WHEN GAME_OVER =>
+        -- Hold ball position
+        BALLXxDN <= BALLXxDP;
+        BALLYxDN <= BALLYxDP;
 
+        -- Wait for both buttons to restart
+        IF LeftxBtn = '1' AND RightxBtn = '1' THEN
+          PONGSTATExDN <= STOPPED;
+        END IF;
       WHEN OTHERS =>
         PONGSTATExDN <= STOPPED;
 
@@ -224,6 +267,9 @@ BEGIN
   PlateXxDO <= PlateXPosxDP;
   BallXxDO <= BALLXxDP;
   BallYxDO <= BALLYxDP;
+  ScorexDO <= ScorexDP;
+  GameOverxSO <= '1' WHEN PONGSTATExDP = GAME_OVER ELSE
+    '0';
 
 END rtl;
 --=============================================================================

@@ -13,8 +13,6 @@ USE work.dsd_prj_pkg.ALL;
 -- @brief Mandelbrot pixel generator: outputs (X, Y, ITER) with a write-enable
 --        pulse when a pixel is done.
 --=============================================================================
-
-
 --TODO: task3 - try different starting points and zoom levels
 -- Try different starting points for your Mandelbrot image and different Zoom values.
 --• You may notice that due to the numerical precision limitation you can not zoom in
@@ -29,8 +27,6 @@ USE work.dsd_prj_pkg.ALL;
 --factors. To this end, you can use an array type for the corresponding constants and then
 --select from them. The selection could be controlled by the state machine of the game
 --(for example to change the background for each game) or in any way you like.
-
-
 --=============================================================================
 -- ENTITY DECLARATION FOR MANDELBROT GENERATION
 --=============================================================================

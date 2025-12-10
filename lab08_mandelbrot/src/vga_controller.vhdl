@@ -113,7 +113,7 @@ BEGIN
   -- Display-active region (visible area only)
   -------------------------------------------------------------------------------
   display_active <= '1'
-    WHEN (PixelX_xS > to_unsigned(0, COORD_BW) AND(PixelX_xS < HS_DISPLAY_U AND LineY_xS < VS_DISPLAY_U))
+    WHEN (XCoordxDO < HS_DISPLAY_U AND YCoordxDO < VS_DISPLAY_U)
     ELSE
     '0';
   -------------------------------------------------------------------------------------
@@ -140,8 +140,8 @@ BEGIN
       -- Default idle values on reset
       HSxSO <= '0';
       VSxSO <= '0';
-      XCoordxDO <= (OTHERS => '0');
-      YCoordxDO <= (OTHERS => '0');
+      --XCoordxDO <= (OTHERS => '0');
+      --YCoordxDO <= (OTHERS => '0');
       RedxSO <= (OTHERS => '0');
       GreenxSO <= (OTHERS => '0');
       BluexSO <= (OTHERS => '0');
@@ -152,8 +152,8 @@ BEGIN
       VSxSO <= VS_comb;
 
       -- Register coordinates (raw counters for now)
-      XCoordxDO <= PixelX_xS;
-      YCoordxDO <= LineY_xS;
+      --XCoordxDO <= PixelX_xS;
+      --YCoordxDO <= LineY_xS;
 
       -- Color Output
       RedxSO <= Red_comb;
@@ -161,6 +161,9 @@ BEGIN
       BluexSO <= Blue_comb;
     END IF;
   END PROCESS;
+
+  XCoordxDO <= PixelX_xS;
+  YCoordxDO <= LineY_xS;
 
 END rtl;
 --=============================================================================
