@@ -15,7 +15,7 @@ USE work.dsd_prj_pkg.ALL;
 -- mandelbrot_top
 --
 -- @brief This file specifies the toplevel of the pong game with the Mandelbrot
--- to generate the background for lab 8, the final lab.
+--        to generate the background for lab 8, the final lab.
 --
 --=============================================================================
 
@@ -63,22 +63,33 @@ ARCHITECTURE rtl OF mandelbrot_top IS
   SIGNAL DINAxD : STD_LOGIC_VECTOR(MEM_DATA_BW - 1 DOWNTO 0);
   SIGNAL DOUTBxD : STD_LOGIC_VECTOR(MEM_DATA_BW - 1 DOWNTO 0);
 
-  SIGNAL BGRedxS : STD_LOGIC_VECTOR(COLOR_BW - 1 DOWNTO 0); -- Background colors from the memory
+  -- Background colors from memory (Mandelbrot)
+  SIGNAL BGRedxS : STD_LOGIC_VECTOR(COLOR_BW - 1 DOWNTO 0);
   SIGNAL BGGreenxS : STD_LOGIC_VECTOR(COLOR_BW - 1 DOWNTO 0);
   SIGNAL BGBluexS : STD_LOGIC_VECTOR(COLOR_BW - 1 DOWNTO 0);
 
-  -- vga_controller
-  SIGNAL RedxS : STD_LOGIC_VECTOR(COLOR_BW - 1 DOWNTO 0); -- Color to VGA controller
-  SIGNAL GreenxS : STD_LOGIC_VECTOR(COLOR_BW - 1 DOWNTO 0);
-  SIGNAL BluexS : STD_LOGIC_VECTOR(COLOR_BW - 1 DOWNTO 0);
+  -- Color to VGA controller (final stage)
+  SIGNAL FinalRedxS : STD_LOGIC_VECTOR(COLOR_BW - 1 DOWNTO 0);
+  SIGNAL FinalGreenxS : STD_LOGIC_VECTOR(COLOR_BW - 1 DOWNTO 0);
+  SIGNAL FinalBluexS : STD_LOGIC_VECTOR(COLOR_BW - 1 DOWNTO 0);
 
-  SIGNAL XCoordxD : unsigned(COORD_BW - 1 DOWNTO 0); -- Coordinates from VGA controller
+  -- Intermediate sprite pipeline colours
+  SIGNAL BallRedxS : STD_LOGIC_VECTOR(COLOR_BW - 1 DOWNTO 0); -- after ball sprite
+  SIGNAL BallGreenxS : STD_LOGIC_VECTOR(COLOR_BW - 1 DOWNTO 0);
+  SIGNAL BallBluexS : STD_LOGIC_VECTOR(COLOR_BW - 1 DOWNTO 0);
+
+  SIGNAL PlateRedxS : STD_LOGIC_VECTOR(COLOR_BW - 1 DOWNTO 0); -- after caquelon sprite
+  SIGNAL PlateGreenxS : STD_LOGIC_VECTOR(COLOR_BW - 1 DOWNTO 0);
+  SIGNAL PlateBluexS : STD_LOGIC_VECTOR(COLOR_BW - 1 DOWNTO 0);
+
+  -- VGA coordinates
+  SIGNAL XCoordxD : unsigned(COORD_BW - 1 DOWNTO 0);
   SIGNAL YCoordxD : unsigned(COORD_BW - 1 DOWNTO 0);
 
-  SIGNAL VSEdgexS : STD_LOGIC; -- If 1, row counter resets (new frame). HIGH for 1 CC, when vertical sync starts)
+  SIGNAL VSEdgexS : STD_LOGIC; -- 1clk pulse at start of frame
 
   -- pong_fsm
-  SIGNAL BallXxD : unsigned(COORD_BW - 1 DOWNTO 0); -- Coordinates of ball and plate
+  SIGNAL BallXxD : unsigned(COORD_BW - 1 DOWNTO 0);
   SIGNAL BallYxD : unsigned(COORD_BW - 1 DOWNTO 0);
   SIGNAL PlateXxD : unsigned(COORD_BW - 1 DOWNTO 0);
 
@@ -86,9 +97,9 @@ ARCHITECTURE rtl OF mandelbrot_top IS
   SIGNAL MandelbrotWExS : STD_LOGIC; -- If 1, Mandelbrot writes
   SIGNAL MandelbrotXxD : unsigned(COORD_BW - 1 DOWNTO 0);
   SIGNAL MandelbrotYxD : unsigned(COORD_BW - 1 DOWNTO 0);
-  SIGNAL MandelbrotITERxD : unsigned(MEM_DATA_BW - 1 DOWNTO 0); -- Iteration number from Mandelbrot (chooses colour)
+  SIGNAL MandelbrotITERxD : unsigned(MEM_DATA_BW - 1 DOWNTO 0); -- Iteration number from Mandelbrot
 
-  -- Sprite colours (reuse what you had in pong_top)
+  -- Sprite colours (legacy constants, not strictly needed anymore)
   CONSTANT PLATE_R : STD_LOGIC_VECTOR(COLOR_BW - 1 DOWNTO 0) := (OTHERS => '1'); -- magenta-ish
   CONSTANT PLATE_G : STD_LOGIC_VECTOR(COLOR_BW - 1 DOWNTO 0) := (OTHERS => '0');
   CONSTANT PLATE_B : STD_LOGIC_VECTOR(COLOR_BW - 1 DOWNTO 0) := (OTHERS => '1');
@@ -96,6 +107,10 @@ ARCHITECTURE rtl OF mandelbrot_top IS
   CONSTANT BALL_R : STD_LOGIC_VECTOR(COLOR_BW - 1 DOWNTO 0) := (OTHERS => '1');
   CONSTANT BALL_G : STD_LOGIC_VECTOR(COLOR_BW - 1 DOWNTO 0) := (OTHERS => '1');
   CONSTANT BALL_B : STD_LOGIC_VECTOR(COLOR_BW - 1 DOWNTO 0) := (OTHERS => '0'); -- yellow
+
+  -- Score and game state
+  SIGNAL ScorexD : unsigned(11 DOWNTO 0);
+  SIGNAL GameOverxS : STD_LOGIC;
 
   --=============================================================================
   -- COMPONENT DECLARATIONS
@@ -109,7 +124,7 @@ ARCHITECTURE rtl OF mandelbrot_top IS
     );
   END COMPONENT clk_wiz_0;
 
-  COMPONENT blk_mem_gen_0
+  COMPONENT blk_mem_gen_0 IS
     PORT (
       clka : IN STD_LOGIC;
       ena : IN STD_LOGIC;
@@ -122,7 +137,7 @@ ARCHITECTURE rtl OF mandelbrot_top IS
       addrb : IN STD_LOGIC_VECTOR(15 DOWNTO 0);
       doutb : OUT STD_LOGIC_VECTOR(11 DOWNTO 0)
     );
-  END COMPONENT;
+  END COMPONENT blk_mem_gen_0;
 
   COMPONENT vga_controller IS
     PORT (
@@ -142,6 +157,7 @@ ARCHITECTURE rtl OF mandelbrot_top IS
       HSxSO : OUT STD_LOGIC;
       VSxSO : OUT STD_LOGIC;
 
+      -- Frame-tick
       VSEdgexSO : OUT STD_LOGIC;
 
       -- Data/color output
@@ -170,7 +186,11 @@ ARCHITECTURE rtl OF mandelbrot_top IS
       -- Ball and plate coordinates
       BallXxDO : OUT unsigned(COORD_BW - 1 DOWNTO 0);
       BallYxDO : OUT unsigned(COORD_BW - 1 DOWNTO 0);
-      PlateXxDO : OUT unsigned(COORD_BW - 1 DOWNTO 0)
+      PlateXxDO : OUT unsigned(COORD_BW - 1 DOWNTO 0);
+
+      -- Score + game over
+      ScorexDO : OUT unsigned(11 DOWNTO 0);
+      GameOverxSO : OUT STD_LOGIC
     );
   END COMPONENT pong_fsm;
 
@@ -221,10 +241,23 @@ ARCHITECTURE rtl OF mandelbrot_top IS
     );
   END COMPONENT plate_sprite;
 
-  -- After-ball colours (background + broccoli)
-  SIGNAL BallRedxS : STD_LOGIC_VECTOR(COLOR_BW - 1 DOWNTO 0);
-  SIGNAL BallGreenxS : STD_LOGIC_VECTOR(COLOR_BW - 1 DOWNTO 0);
-  SIGNAL BallBluexS : STD_LOGIC_VECTOR(COLOR_BW - 1 DOWNTO 0);
+  COMPONENT text_display IS
+    PORT (
+      XCoordxDI : IN unsigned(COORD_BW - 1 DOWNTO 0);
+      YCoordxDI : IN unsigned(COORD_BW - 1 DOWNTO 0);
+
+      ScorexDI : IN unsigned(11 DOWNTO 0);
+      GameOverxSI : IN STD_LOGIC;
+
+      BGRedxSI : IN STD_LOGIC_VECTOR(COLOR_BW - 1 DOWNTO 0);
+      BGGreenxSI : IN STD_LOGIC_VECTOR(COLOR_BW - 1 DOWNTO 0);
+      BGBluexSI : IN STD_LOGIC_VECTOR(COLOR_BW - 1 DOWNTO 0);
+
+      RedxSO : OUT STD_LOGIC_VECTOR(COLOR_BW - 1 DOWNTO 0);
+      GreenxSO : OUT STD_LOGIC_VECTOR(COLOR_BW - 1 DOWNTO 0);
+      BluexSO : OUT STD_LOGIC_VECTOR(COLOR_BW - 1 DOWNTO 0)
+    );
+  END COMPONENT text_display;
 
   --=============================================================================
   -- ARCHITECTURE BEGIN
@@ -261,9 +294,10 @@ BEGIN
     CLKxCI => CLK75xC,
     RSTxRI => RSTxRI,
 
-    RedxSI => RedxS,
-    GreenxSI => GreenxS,
-    BluexSI => BluexS,
+    -- final colours into VGA
+    RedxSI => FinalRedxS,
+    GreenxSI => FinalGreenxS,
+    BluexSI => FinalBluexS,
 
     HSxSO => HSxSO,
     VSxSO => VSxSO,
@@ -293,7 +327,10 @@ BEGIN
 
     BallXxDO => BallXxD,
     BallYxDO => BallYxD,
-    PlateXxDO => PlateXxD
+    PlateXxDO => PlateXxD,
+
+    ScorexDO => ScorexD,
+    GameOverxSO => GameOverxS
   );
 
   i_mandelbrot : mandelbrot
@@ -311,38 +348,42 @@ BEGIN
   -- MEMORY SIGNAL MAPPING
   --=============================================================================
 
-  -- Port A
+  -- Port A (write from Mandelbrot)
   ENAxS <= MandelbrotWExS;
   WEAxS <= (OTHERS => MandelbrotWExS);
-  --WrAddrAxD <= STD_LOGIC_VECTOR(resize(MandelbrotXxD(COORD_BW - 1 DOWNTO 2), MEM_ADDR_BW) + shift_left(resize(MandelbrotYxD(COORD_BW - 1 DOWNTO 2), MEM_ADDR_BW), 8));
+
+  -- Address mapping: same tile scheme as VGA read:
+  --   tileX = X / 4  → use bits [COORD_BW-1 .. 2]
+  --   tileY = Y / 4
+  --   addr = tileX + tileY * 256
   WrAddrAxD <= STD_LOGIC_VECTOR(
-    resize(((MandelbrotYxD/4) * (HS_DISPLAY/4)) + (MandelbrotXxD/4), MEM_ADDR_BW)
+    resize(MandelbrotXxD(COORD_BW - 1 DOWNTO 2), MEM_ADDR_BW) +
+    shift_left(
+    resize(MandelbrotYxD(COORD_BW - 1 DOWNTO 2), MEM_ADDR_BW),
+    8 -- 2^8 = 256 = HS_DISPLAY / 4
+    )
     );
-  -- 2^8 = 256 pixels per row (1024 / 4)
+
+  -- Store iteration count as 12-bit "colour" (R,G,B = slices of ITER)
   DINAxD <= STD_LOGIC_VECTOR(MandelbrotITERxD);
 
-  --TODO: check mapping between pixel and memory adress (reading); maybe something in the center mapped?
-
-  -- Port B
+  -- Port B (read for VGA)
   ENBxS <= '1';
-  -- RdAddrBxD <= STD_LOGIC_VECTOR(resize(XCoordxD(COORD_BW - 1 DOWNTO 2), MEM_ADDR_BW) + shift_left(resize(YCoordxD(COORD_BW - 1 DOWNTO 2), MEM_ADDR_BW), 8));
   RdAddrBxD <= STD_LOGIC_VECTOR(
     resize(XCoordxD(COORD_BW - 1 DOWNTO 2), MEM_ADDR_BW) +
     shift_left(resize(YCoordxD(COORD_BW - 1 DOWNTO 2), MEM_ADDR_BW), 8)
     );
+
   -- Decode memory output into background RGB
   BGRedxS <= DOUTBxD(3 * COLOR_BW - 1 DOWNTO 2 * COLOR_BW);
   BGGreenxS <= DOUTBxD(2 * COLOR_BW - 1 DOWNTO 1 * COLOR_BW);
   BGBluexS <= DOUTBxD(1 * COLOR_BW - 1 DOWNTO 0 * COLOR_BW);
 
   --=============================================================================
-  -- SPRITE SIGNAL MAPPING(ON TOP OF MANDELBROT BACKGROUND)
+  -- SPRITE PIPELINE: background -> ball -> caquelon -> text -> VGA
   --=============================================================================
 
-  --=============================================================================
-  -- SPRITE PIPELINE: background -> ball -> plate
-  --=============================================================================
-
+  -- Ball sprite (potato) on top of Mandelbrot background
   i_ball_sprite : ball_sprite
   PORT MAP(
     XCoordxDI => XCoordxD,
@@ -360,6 +401,7 @@ BEGIN
     BluexSO => BallBluexS
   );
 
+  -- Caquelon (fondue pot) on top of ball
   i_plate_sprite : plate_sprite
   PORT MAP(
     XCoordxDI => XCoordxD,
@@ -371,9 +413,27 @@ BEGIN
     BGGreenxSI => BallGreenxS,
     BGBluexSI => BallBluexS,
 
-    RedxSO => RedxS,
-    GreenxSO => GreenxS,
-    BluexSO => BluexS
+    RedxSO => PlateRedxS,
+    GreenxSO => PlateGreenxS,
+    BluexSO => PlateBluexS
+  );
+
+  -- Text overlay (score + game over) on top of everything
+  i_text_display : text_display
+  PORT MAP(
+    XCoordxDI => XCoordxD,
+    YCoordxDI => YCoordxD,
+
+    ScorexDI => ScorexD,
+    GameOverxSI => GameOverxS,
+
+    BGRedxSI => PlateRedxS,
+    BGGreenxSI => PlateGreenxS,
+    BGBluexSI => PlateBluexS,
+
+    RedxSO => FinalRedxS,
+    GreenxSO => FinalGreenxS,
+    BluexSO => FinalBluexS
   );
 
 END rtl;

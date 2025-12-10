@@ -151,5 +151,13 @@ PACKAGE dsd_prj_pkg IS
   -- For imaginary (Y), starting at -1 with 768 pixels, we end at -1 + 768*5*2^(-11) = 0.875
   CONSTANT C_RE_INC : signed(N_BITS - 1 DOWNTO 0) := to_signed(3 * 2 ** (-10 + N_FRAC), N_BITS); -- Q3.15
   CONSTANT C_IM_INC : signed(N_BITS - 1 DOWNTO 0) := to_signed(5 * 2 ** (-11 + N_FRAC), N_BITS); -- Q3.15
+  -- Score display parameters
+  CONSTANT SCORE_DIGIT_WIDTH : NATURAL := 8;
+  CONSTANT SCORE_DIGIT_HEIGHT : NATURAL := 12;
+  CONSTANT SCORE_MAX : NATURAL := 999; -- Maximum score we can display
+
+  -- Game over text positioning
+  CONSTANT TEXT_CHAR_WIDTH : NATURAL := 8;
+  CONSTANT TEXT_CHAR_HEIGHT : NATURAL := 12;
 
 END PACKAGE dsd_prj_pkg;
