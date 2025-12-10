@@ -1,4 +1,3 @@
-
 --=============================================================================
 -- @file dsd_prj_pkg.vhdl
 --=============================================================================
@@ -93,8 +92,9 @@ PACKAGE dsd_prj_pkg IS
 
   CONSTANT TILE_SIZE : NATURAL := 4; -- 4x4 pixels per sprite tile
 
-  CONSTANT BALL_WIDTH  : NATURAL := 32;
-  CONSTANT BALL_HEIGHT : NATURAL := 32;
+  -- Updated ball/potato sprite dimensions
+  CONSTANT BALL_WIDTH  : NATURAL := 16;
+  CONSTANT BALL_HEIGHT : NATURAL := 16;
 
   CONSTANT BALL_STEP_X : NATURAL := 2;
   CONSTANT BALL_STEP_Y : NATURAL := 2;
@@ -108,22 +108,22 @@ PACKAGE dsd_prj_pkg IS
   CONSTANT PLATE_COLLISION_Y : NATURAL := VS_DISPLAY - PLATE_HEIGHT + TILE_SIZE;
 
   -------------------------------------------------------------------------------
-  -- Potato sprite palette (4-bit RGB)
+  -- Potato sprite palette (4-bit RGB) - Updated for more accurate Minecraft colors
   -------------------------------------------------------------------------------
-  -- Dark brown (border / spots)
-  CONSTANT POT_R_DARK  : STD_LOGIC_VECTOR(COLOR_BW - 1 DOWNTO 0) := "0110";
-  CONSTANT POT_G_DARK  : STD_LOGIC_VECTOR(COLOR_BW - 1 DOWNTO 0) := "0011";
+  -- Dark brown (border / outline)
+  CONSTANT POT_R_DARK  : STD_LOGIC_VECTOR(COLOR_BW - 1 DOWNTO 0) := "0101";
+  CONSTANT POT_G_DARK  : STD_LOGIC_VECTOR(COLOR_BW - 1 DOWNTO 0) := "0010";
   CONSTANT POT_B_DARK  : STD_LOGIC_VECTOR(COLOR_BW - 1 DOWNTO 0) := "0001";
 
-  -- Medium brown (main body)
-  CONSTANT POT_R_MID   : STD_LOGIC_VECTOR(COLOR_BW - 1 DOWNTO 0) := "1010";
-  CONSTANT POT_G_MID   : STD_LOGIC_VECTOR(COLOR_BW - 1 DOWNTO 0) := "0111";
-  CONSTANT POT_B_MID   : STD_LOGIC_VECTOR(COLOR_BW - 1 DOWNTO 0) := "0001";
+  -- Medium tan (main body)
+  CONSTANT POT_R_MID   : STD_LOGIC_VECTOR(COLOR_BW - 1 DOWNTO 0) := "1100";
+  CONSTANT POT_G_MID   : STD_LOGIC_VECTOR(COLOR_BW - 1 DOWNTO 0) := "1000";
+  CONSTANT POT_B_MID   : STD_LOGIC_VECTOR(COLOR_BW - 1 DOWNTO 0) := "0011";
 
-  -- Light yellow (highlight area)
-  CONSTANT POT_R_LIGHT : STD_LOGIC_VECTOR(COLOR_BW - 1 DOWNTO 0) := "1110";
-  CONSTANT POT_G_LIGHT : STD_LOGIC_VECTOR(COLOR_BW - 1 DOWNTO 0) := "1110";
-  CONSTANT POT_B_LIGHT : STD_LOGIC_VECTOR(COLOR_BW - 1 DOWNTO 0) := "1000";
+  -- Light tan (highlight area)
+  CONSTANT POT_R_LIGHT : STD_LOGIC_VECTOR(COLOR_BW - 1 DOWNTO 0) := "1111";
+  CONSTANT POT_G_LIGHT : STD_LOGIC_VECTOR(COLOR_BW - 1 DOWNTO 0) := "1100";
+  CONSTANT POT_B_LIGHT : STD_LOGIC_VECTOR(COLOR_BW - 1 DOWNTO 0) := "0110";
 
   -------------------------------------------------------------------------------
   -- Lab 8 parameters

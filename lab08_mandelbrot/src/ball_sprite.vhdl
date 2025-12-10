@@ -1,7 +1,7 @@
 --=============================================================================
 -- @file ball_sprite.vhdl
 --=============================================================================
--- Draws the "ball" as a broccoli sprite on top of a background.
+-- Draws the "ball" as a Minecraft potato sprite on top of a background.
 --=============================================================================
 
 LIBRARY ieee;
@@ -32,53 +32,57 @@ END ENTITY ball_sprite;
 ARCHITECTURE rtl OF ball_sprite IS
 
     ---------------------------------------------------------------------------
-    -- 32x32 Minecraft-style potato sprite
+    -- 16x16 Minecraft potato sprite with rounded edges
     -- 0 = transparent
-    -- 1 = dark
-    -- 2 = mid
-    -- 3 = light
+    -- 1 = dark brown (outline/shadow)
+    -- 2 = medium tan (body)
+    -- 3 = light tan (highlights)
+    -- 4 = dark spots
     ---------------------------------------------------------------------------
-    TYPE potato_row_t IS ARRAY (0 TO 31) OF INTEGER RANGE 0 TO 3;
-    TYPE potato_rom_t IS ARRAY (0 TO 31) OF potato_row_t;
+    TYPE potato_row_t IS ARRAY (0 TO 15) OF INTEGER RANGE 0 TO 4;
+    TYPE potato_rom_t IS ARRAY (0 TO 15) OF potato_row_t;
 
     CONSTANT POTATO_ROM : potato_rom_t := (
+        -- Row 0 - rounded top
+        (0,0,0,0,0,1,1,1,1,1,1,0,0,0,0,0),
+        -- Row 1
+        (0,0,0,1,1,2,2,2,2,2,2,1,1,0,0,0),
+        -- Row 2
+        (0,0,1,2,2,3,3,3,2,2,2,2,2,1,0,0),
+        -- Row 3
+        (0,1,2,2,3,3,3,3,3,2,2,2,2,2,1,0),
+        -- Row 4
+        (0,1,2,3,3,3,3,3,2,2,4,2,2,2,1,0),
+        -- Row 5
+        (1,2,2,2,3,3,3,2,2,2,2,2,4,2,2,1),
+        -- Row 6
+        (1,2,2,2,2,2,2,2,2,2,2,2,2,2,2,1),
+        -- Row 7
+        (1,2,2,2,2,2,2,4,2,2,2,2,2,2,2,1),
+        -- Row 8
+        (1,2,2,2,2,2,2,2,2,2,2,2,2,2,2,1),
+        -- Row 9
+        (1,2,2,4,2,2,2,2,2,2,2,2,2,2,2,1),
+        -- Row 10
+        (0,1,2,2,2,2,2,2,2,2,2,2,2,2,1,0),
+        -- Row 11
+        (0,1,2,2,2,2,2,2,2,2,2,2,2,1,0,0),
+        -- Row 12
+        (0,0,1,2,2,2,2,2,2,2,2,2,1,0,0,0),
+        -- Row 13
+        (0,0,0,1,2,2,2,2,2,2,2,1,0,0,0,0),
+        -- Row 14 - rounded bottom
+        (0,0,0,0,1,1,2,2,2,1,1,0,0,0,0,0),
+        -- Row 15
+        (0,0,0,0,0,0,1,1,1,0,0,0,0,0,0,0)
+    );
 
--- Row 0–3 (top shading)
-(0,0,0,0,0,0,0,0,1,1,1,1,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0),
-(0,0,0,0,0,0,0,1,2,2,2,2,2,2,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0),
-(0,0,0,0,0,0,1,2,2,2,2,2,2,2,2,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0),
-(0,0,0,0,0,1,2,2,2,3,3,2,2,2,2,2,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0),
-
--- Row 4–7 (top highlight)
-(0,0,0,0,1,2,2,3,3,3,3,3,2,2,2,2,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0),
-(0,0,0,1,2,2,3,3,3,3,3,3,3,2,2,2,2,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0),
-(0,0,1,2,2,2,3,3,3,3,3,3,3,2,2,2,2,2,1,0,0,0,0,0,0,0,0,0,0,0,0,0),
-(0,0,1,2,2,2,2,3,3,3,3,3,2,2,2,2,2,2,1,0,0,0,0,0,0,0,0,0,0,0,0,0),
-
--- Row 8–15 (main body)
-(0,1,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,1,0,0,0,0,0,0,0,0,0,0,0,0),
-(1,2,2,2,1,2,2,2,2,1,2,2,2,2,2,1,2,2,2,2,1,0,0,0,0,0,0,0,0,0,0,0),
-(1,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,1,0,0,0,0,0,0,0,0,0,0,0),
-(1,2,2,2,2,2,1,2,2,2,2,2,1,2,2,2,2,2,2,2,1,0,0,0,0,0,0,0,0,0,0,0),
-(1,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,1,0,0,0,0,0,0,0,0,0,0,0),
-(0,1,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,1,0,0,0,0,0,0,0,0,0,0,0,0),
-
--- Row 16–23 (shadow + depth)
-(0,0,1,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,1,0,0,0,0,0,0,0,0,0,0,0,0,0),
-(0,0,0,1,2,2,2,2,2,2,2,2,2,2,2,2,2,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0),
-(0,0,0,0,1,2,2,2,2,2,2,2,2,2,2,2,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0),
-(0,0,0,0,0,1,1,1,1,1,1,1,1,1,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0),
-
--- Remaining rows empty
-OTHERS => (OTHERS => 0)
-);
-
-    CONSTANT POT_SIZE : NATURAL := 32;
+    CONSTANT POT_SIZE : NATURAL := 16;
 
 BEGIN
 
     ---------------------------------------------------------------------------
-    -- Pixel-accurate 32x32 potato renderer
+    -- Pixel-accurate 16x16 potato renderer
     ---------------------------------------------------------------------------
     p_potato : PROCESS (
         XCoordxDI, YCoordxDI,
@@ -94,7 +98,7 @@ BEGIN
         GreenxSO <= BGGreenxSI;
         BluexSO  <= BGBluexSI;
 
-        -- Inside 32x32 sprite box
+        -- Inside 16x16 sprite box
         IF (XCoordxDI >= BallXxDI AND
             XCoordxDI <  BallXxDI + to_unsigned(POT_SIZE, COORD_BW) AND
             YCoordxDI >= BallYxDI AND
@@ -107,19 +111,28 @@ BEGIN
 
             CASE pix IS
                 WHEN 1 =>
-                    RedxSO   <= POT_R_DARK;
-                    GreenxSO <= POT_G_DARK;
-                    BluexSO  <= POT_B_DARK;
+                    -- Dark brown outline
+                    RedxSO   <= "0101";
+                    GreenxSO <= "0010";
+                    BluexSO  <= "0001";
 
                 WHEN 2 =>
-                    RedxSO   <= POT_R_MID;
-                    GreenxSO <= POT_G_MID;
-                    BluexSO  <= POT_B_MID;
+                    -- Medium tan body
+                    RedxSO   <= "1100";
+                    GreenxSO <= "1000";
+                    BluexSO  <= "0011";
 
                 WHEN 3 =>
-                    RedxSO   <= POT_R_LIGHT;
-                    GreenxSO <= POT_G_LIGHT;
-                    BluexSO  <= POT_B_LIGHT;
+                    -- Light tan highlights
+                    RedxSO   <= "1111";
+                    GreenxSO <= "1100";
+                    BluexSO  <= "0110";
+
+                WHEN 4 =>
+                    -- Dark spots
+                    RedxSO   <= "0111";
+                    GreenxSO <= "0100";
+                    BluexSO  <= "0001";
 
                 WHEN OTHERS =>
                     NULL;
