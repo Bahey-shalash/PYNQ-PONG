@@ -242,10 +242,8 @@ BEGIN
 
         -- Load initial conditions for current pixel: z := c, ITER := 0
       WHEN INIT_PIXEL =>
-        --Z_RE_xDN <= C_RE_xDP;
-        --Z_IM_xDN <= C_IM_xDP;
-        Z_RE_xDN <= (OTHERS => '0');
-        Z_IM_xDN <= (OTHERS => '0');
+        Z_RE_xDN <= C_RE_xDP;
+        Z_IM_xDN <= C_IM_xDP;
         ITERxDN <= (OTHERS => '0');
 
         -- One iteration per cycle while CONTINUExS = '1'

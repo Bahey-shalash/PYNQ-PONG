@@ -93,7 +93,7 @@ PACKAGE dsd_prj_pkg IS
 
   CONSTANT TILE_SIZE : NATURAL := 4; -- 4x4 pixels per sprite tile
 
-  CONSTANT BALL_WIDTH  : NATURAL := 32;
+  CONSTANT BALL_WIDTH : NATURAL := 32;
   CONSTANT BALL_HEIGHT : NATURAL := 32;
 
   CONSTANT BALL_STEP_X : NATURAL := 2;
@@ -111,14 +111,14 @@ PACKAGE dsd_prj_pkg IS
   -- Potato sprite palette (4-bit RGB)
   -------------------------------------------------------------------------------
   -- Dark brown (border / spots)
-  CONSTANT POT_R_DARK  : STD_LOGIC_VECTOR(COLOR_BW - 1 DOWNTO 0) := "0110";
-  CONSTANT POT_G_DARK  : STD_LOGIC_VECTOR(COLOR_BW - 1 DOWNTO 0) := "0011";
-  CONSTANT POT_B_DARK  : STD_LOGIC_VECTOR(COLOR_BW - 1 DOWNTO 0) := "0001";
+  CONSTANT POT_R_DARK : STD_LOGIC_VECTOR(COLOR_BW - 1 DOWNTO 0) := "0110";
+  CONSTANT POT_G_DARK : STD_LOGIC_VECTOR(COLOR_BW - 1 DOWNTO 0) := "0011";
+  CONSTANT POT_B_DARK : STD_LOGIC_VECTOR(COLOR_BW - 1 DOWNTO 0) := "0001";
 
   -- Medium brown (main body)
-  CONSTANT POT_R_MID   : STD_LOGIC_VECTOR(COLOR_BW - 1 DOWNTO 0) := "1010";
-  CONSTANT POT_G_MID   : STD_LOGIC_VECTOR(COLOR_BW - 1 DOWNTO 0) := "0111";
-  CONSTANT POT_B_MID   : STD_LOGIC_VECTOR(COLOR_BW - 1 DOWNTO 0) := "0001";
+  CONSTANT POT_R_MID : STD_LOGIC_VECTOR(COLOR_BW - 1 DOWNTO 0) := "1010";
+  CONSTANT POT_G_MID : STD_LOGIC_VECTOR(COLOR_BW - 1 DOWNTO 0) := "0111";
+  CONSTANT POT_B_MID : STD_LOGIC_VECTOR(COLOR_BW - 1 DOWNTO 0) := "0001";
 
   -- Light yellow (highlight area)
   CONSTANT POT_R_LIGHT : STD_LOGIC_VECTOR(COLOR_BW - 1 DOWNTO 0) := "1110";
@@ -137,7 +137,7 @@ PACKAGE dsd_prj_pkg IS
   CONSTANT N_BITS : NATURAL := N_INT + N_FRAC;
 
   CONSTANT ITER_LIM : NATURAL := 2 ** (2 + N_FRAC); -- Represents 2^2 in UQ3.15 (100.000000000000000)
-  CONSTANT MAX_ITER : NATURAL := 100; -- Maximum iteration bumber before stopping
+  CONSTANT MAX_ITER : NATURAL := 256;--100; -- Maximum iteration bumber before stopping
 
   -- Start at (-2, -1) = (0b110, 0b111) on the complex plane. As the Mandelbrot fractal is symmetric
   -- along the real axis, this can be used to draw the Mandelbrot fractal similar to starting at (-2, 1).
