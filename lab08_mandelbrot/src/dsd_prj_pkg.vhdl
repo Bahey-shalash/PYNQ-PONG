@@ -93,7 +93,7 @@ PACKAGE dsd_prj_pkg IS
   CONSTANT TILE_SIZE : NATURAL := 4; -- 4x4 pixels per sprite tile
 
   -- Updated ball/potato sprite dimensions
-  CONSTANT BALL_WIDTH  : NATURAL := 16;
+  CONSTANT BALL_WIDTH : NATURAL := 16;
   CONSTANT BALL_HEIGHT : NATURAL := 16;
 
   CONSTANT BALL_STEP_X : NATURAL := 2;
@@ -111,14 +111,14 @@ PACKAGE dsd_prj_pkg IS
   -- Potato sprite palette (4-bit RGB) - Updated for more accurate Minecraft colors
   -------------------------------------------------------------------------------
   -- Dark brown (border / outline)
-  CONSTANT POT_R_DARK  : STD_LOGIC_VECTOR(COLOR_BW - 1 DOWNTO 0) := "0101";
-  CONSTANT POT_G_DARK  : STD_LOGIC_VECTOR(COLOR_BW - 1 DOWNTO 0) := "0010";
-  CONSTANT POT_B_DARK  : STD_LOGIC_VECTOR(COLOR_BW - 1 DOWNTO 0) := "0001";
+  CONSTANT POT_R_DARK : STD_LOGIC_VECTOR(COLOR_BW - 1 DOWNTO 0) := "0101";
+  CONSTANT POT_G_DARK : STD_LOGIC_VECTOR(COLOR_BW - 1 DOWNTO 0) := "0010";
+  CONSTANT POT_B_DARK : STD_LOGIC_VECTOR(COLOR_BW - 1 DOWNTO 0) := "0001";
 
   -- Medium tan (main body)
-  CONSTANT POT_R_MID   : STD_LOGIC_VECTOR(COLOR_BW - 1 DOWNTO 0) := "1100";
-  CONSTANT POT_G_MID   : STD_LOGIC_VECTOR(COLOR_BW - 1 DOWNTO 0) := "1000";
-  CONSTANT POT_B_MID   : STD_LOGIC_VECTOR(COLOR_BW - 1 DOWNTO 0) := "0011";
+  CONSTANT POT_R_MID : STD_LOGIC_VECTOR(COLOR_BW - 1 DOWNTO 0) := "1100";
+  CONSTANT POT_G_MID : STD_LOGIC_VECTOR(COLOR_BW - 1 DOWNTO 0) := "1000";
+  CONSTANT POT_B_MID : STD_LOGIC_VECTOR(COLOR_BW - 1 DOWNTO 0) := "0011";
 
   -- Light tan (highlight area)
   CONSTANT POT_R_LIGHT : STD_LOGIC_VECTOR(COLOR_BW - 1 DOWNTO 0) := "1111";
@@ -151,5 +151,14 @@ PACKAGE dsd_prj_pkg IS
   -- For imaginary (Y), starting at -1 with 768 pixels, we end at -1 + 768*5*2^(-11) = 0.875
   CONSTANT C_RE_INC : signed(N_BITS - 1 DOWNTO 0) := to_signed(3 * 2 ** (-10 + N_FRAC), N_BITS); -- Q3.15
   CONSTANT C_IM_INC : signed(N_BITS - 1 DOWNTO 0) := to_signed(5 * 2 ** (-11 + N_FRAC), N_BITS); -- Q3.15
+
+  -- Score display parameters
+  CONSTANT SCORE_DIGIT_WIDTH : NATURAL := 8;
+  CONSTANT SCORE_DIGIT_HEIGHT : NATURAL := 12;
+  CONSTANT SCORE_MAX : NATURAL := 999; -- Maximum score we can display
+
+  -- Game over text positioning
+  CONSTANT TEXT_CHAR_WIDTH : NATURAL := 8;
+  CONSTANT TEXT_CHAR_HEIGHT : NATURAL := 12;
 
 END PACKAGE dsd_prj_pkg;
