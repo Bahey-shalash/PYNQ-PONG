@@ -31,7 +31,7 @@ typedef struct {
     int count;
 } ColorEntry;
 
-#define MAX_COLORS 16
+#define MAX_COLORS 256
 #define MAX_PALETTE_ENTRIES 256
 
 /* Global buffers for inter-process communication */

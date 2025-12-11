@@ -112,7 +112,7 @@ class SpriteConverterGUI:
         # Max colors
         ttk.Label(left_frame, text="Max Colors:").grid(row=4, column=0, sticky="w", pady=5)
         self.colors_var = tk.IntVar(value=16)
-        ttk.Spinbox(left_frame, from_=2, to=16, textvariable=self.colors_var, width=10).grid(row=4, column=1, sticky="w")
+        ttk.Spinbox(left_frame, from_=2, to=256, textvariable=self.colors_var, width=10).grid(row=4, column=1, sticky="w")
         
         # Transparency threshold
         ttk.Label(left_frame, text="Alpha Threshold:").grid(row=5, column=0, sticky="w", pady=5)
@@ -489,7 +489,7 @@ class SpriteConverterGUI:
             if not idx_match:
                 continue
             idx = int(idx_match.group(1))
-            if idx == 0 or idx >= 16:
+            if idx == 0:
                 continue
             
             # Extract RGB values - look for the binary strings after each color signal
