@@ -77,3 +77,4 @@ lab08_mandelbrot/work_lab08_mandelbrot/*
 png_vhdl/.mypy_cache/
 png_vhdl/.venv/
 png_vhdl/__pycache__/
+.mypy_cache/
