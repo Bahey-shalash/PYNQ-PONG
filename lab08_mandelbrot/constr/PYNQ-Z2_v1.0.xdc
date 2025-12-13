@@ -16,6 +16,8 @@ set_property -dict { PACKAGE_PIN M20   IOSTANDARD LVCMOS33 } [get_ports { RSTxRI
 
 set_property -dict { PACKAGE_PIN L20   IOSTANDARD LVCMOS33 } [get_ports { RightxSI }]; #IO_L9N_T1_DQS_AD3N_35 Sch=btn[2]
 set_property -dict { PACKAGE_PIN L19   IOSTANDARD LVCMOS33 } [get_ports { LeftxSI }]; #IO_L9P_T1_DQS_AD3P_35 Sch=btn[3]
+## BTN0 - Cycle sprites (potato -> broccoli -> burg)
+set_property -dict { PACKAGE_PIN D19   IOSTANDARD LVCMOS33 } [get_ports { SwitchSpritexSI }];
 
 #PmodA
 

@@ -30,6 +30,7 @@ ENTITY mandelbrot_top IS
     -- Button inputs
     LeftxSI : IN STD_LOGIC;
     RightxSI : IN STD_LOGIC;
+    SwitchSpritexSI : IN STD_LOGIC; -- NEW: Button to cycle sprites
 
     -- Timing outputs
     HSxSO : OUT STD_LOGIC;
@@ -98,10 +99,13 @@ ARCHITECTURE rtl OF mandelbrot_top IS
   SIGNAL MandelbrotXxD : unsigned(COORD_BW - 1 DOWNTO 0);
   SIGNAL MandelbrotYxD : unsigned(COORD_BW - 1 DOWNTO 0);
   SIGNAL MandelbrotITERxD : unsigned(MEM_DATA_BW - 1 DOWNTO 0); -- Iteration number from Mandelbrot
-  
+
   -- Score and game state
   SIGNAL ScorexD : unsigned(11 DOWNTO 0);
   SIGNAL GameOverxS : STD_LOGIC;
+
+  -- NEW: Sprite selection signal
+  SIGNAL SpriteSelxD : unsigned(1 DOWNTO 0);
 
   --=============================================================================
   -- COMPONENT DECLARATIONS
@@ -197,23 +201,36 @@ ARCHITECTURE rtl OF mandelbrot_top IS
     );
   END COMPONENT mandelbrot;
 
-  COMPONENT ball_sprite IS
+  -- NEW: Multi-sprite component (replaces ball_sprite)
+  COMPONENT ball_multi_sprite IS
     PORT (
       XCoordxDI : IN unsigned(COORD_BW - 1 DOWNTO 0);
       YCoordxDI : IN unsigned(COORD_BW - 1 DOWNTO 0);
-
       BallXxDI : IN unsigned(COORD_BW - 1 DOWNTO 0);
       BallYxDI : IN unsigned(COORD_BW - 1 DOWNTO 0);
-
+      SpriteSelxDI : IN unsigned(1 DOWNTO 0);
       BGRedxSI : IN STD_LOGIC_VECTOR(COLOR_BW - 1 DOWNTO 0);
       BGGreenxSI : IN STD_LOGIC_VECTOR(COLOR_BW - 1 DOWNTO 0);
       BGBluexSI : IN STD_LOGIC_VECTOR(COLOR_BW - 1 DOWNTO 0);
-
       RedxSO : OUT STD_LOGIC_VECTOR(COLOR_BW - 1 DOWNTO 0);
       GreenxSO : OUT STD_LOGIC_VECTOR(COLOR_BW - 1 DOWNTO 0);
       BluexSO : OUT STD_LOGIC_VECTOR(COLOR_BW - 1 DOWNTO 0)
     );
-  END COMPONENT ball_sprite;
+  END COMPONENT ball_multi_sprite;
+
+  -- NEW: Sprite selector component
+  COMPONENT sprite_selector IS
+    GENERIC (
+      NUM_SPRITES : NATURAL := 3
+    );
+    PORT (
+      CLKxCI : IN STD_LOGIC;
+      RSTxRI : IN STD_LOGIC;
+      ButtonxSI : IN STD_LOGIC;
+      VSEdgexSI : IN STD_LOGIC;
+      SpriteSelxDO : OUT unsigned(1 DOWNTO 0)
+    );
+  END COMPONENT sprite_selector;
 
   COMPONENT plate_sprite IS
     PORT (
@@ -335,6 +352,19 @@ BEGIN
     ITERxDO => MandelbrotITERxD
   );
 
+  -- NEW: Sprite selector instance
+  i_sprite_selector : sprite_selector
+  GENERIC MAP(
+    NUM_SPRITES => 3
+  )
+  PORT MAP(
+    CLKxCI => CLK75xC,
+    RSTxRI => RSTxRI,
+    ButtonxSI => SwitchSpritexSI,
+    VSEdgexSI => VSEdgexS,
+    SpriteSelxDO => SpriteSelxD
+  );
+
   --=============================================================================
   -- MEMORY SIGNAL MAPPING
   --=============================================================================
@@ -374,19 +404,17 @@ BEGIN
   -- SPRITE PIPELINE: background -> ball -> caquelon -> text -> VGA
   --=============================================================================
 
-  -- Ball sprite (potato) on top of Mandelbrot background
-  i_ball_sprite : ball_sprite
+  -- CHANGED: Multi-sprite (potato/broccoli/burg) on top of Mandelbrot background
+  i_ball_multi_sprite : ball_multi_sprite
   PORT MAP(
     XCoordxDI => XCoordxD,
     YCoordxDI => YCoordxD,
-
     BallXxDI => BallXxD,
     BallYxDI => BallYxD,
-
+    SpriteSelxDI => SpriteSelxD,
     BGRedxSI => BGRedxS,
     BGGreenxSI => BGGreenxS,
     BGBluexSI => BGBluexS,
-
     RedxSO => BallRedxS,
     GreenxSO => BallGreenxS,
     BluexSO => BallBluexS
