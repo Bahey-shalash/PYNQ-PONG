@@ -131,7 +131,7 @@ PYNQ-PONG/
 
 ### Prerequisites
 
-- **Xilinx Vivado** 2023.1 or later (tested with 2024.1)
+- **Xilinx Vivado** 2021.1 or later
 - **PYNQ-Z2** board with power supply
 - **PmodVGA** module connected to PMODA/PMODB headers
 - **VGA monitor** and cable
