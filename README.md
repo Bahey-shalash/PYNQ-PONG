@@ -2,13 +2,19 @@
 
 A Swiss-themed Pong game implemented in VHDL on the PYNQ-Z2 FPGA, featuring a real-time Mandelbrot fractal background and custom pixel-art sprites.
 
-![Game Over Screen](docs/Screenshot%202025-12-10%20at%2011.50.58%20PM.png)
+![Game Over Screen](docs/game_over.png)
 
 ## Demo
 
-[![Gameplay Video](docs/Screenshot%202025-12-10%20at%2011.50.58%20PM.png)](docs/PYNQ_PONG.mp4)
+### Gameplay
 
-> Click image or see [docs/PYNQ_PONG.mp4](docs/PYNQ_PONG.mp4) for gameplay demonstration.
+<!-- Upload PYNQ_PONG.mp4 to GitHub Issues and paste the generated URL below -->
+https://github.com/user-attachments/assets/REPLACE_WITH_GAMEPLAY_VIDEO_URL
+
+### Project Presentation
+
+<!-- Upload video_presentation.mp4 to GitHub Issues and paste the generated URL below -->
+https://github.com/user-attachments/assets/REPLACE_WITH_PRESENTATION_VIDEO_URL
 
 ## Features
 
