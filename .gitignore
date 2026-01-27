@@ -78,3 +78,10 @@ png_vhdl/.mypy_cache/
 png_vhdl/.venv/
 png_vhdl/__pycache__/
 .mypy_cache/
+work_lab08_mandelbrot/*
+tools/.mypy_cache
+tools/.venv
+tools/libsprite_converter.dylib
+
+# Original video (converted to mp4)
+docs/GroupeB_video_presentation.mov
