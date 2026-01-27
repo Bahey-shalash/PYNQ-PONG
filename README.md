@@ -67,6 +67,10 @@ The design consists of four main components connected in a pipeline:
 
 **Pixel Clock:** 75 MHz (derived from 125 MHz input via MMCM)
 
+#### VGA Controller Block Diagram
+
+![VGA Controller RTL](docs/images/vga_controller.png)
+
 ### Mandelbrot Generator
 
 | Parameter | Value |
