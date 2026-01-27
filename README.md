@@ -8,13 +8,17 @@ A Swiss-themed Pong game implemented in VHDL on the PYNQ-Z2 FPGA, featuring a re
 
 ### Gameplay
 
-<!-- Upload PYNQ_PONG.mp4 to GitHub Issues and paste the generated URL below -->
-https://github.com/user-attachments/assets/REPLACE_WITH_GAMEPLAY_VIDEO_URL
+
+https://github.com/user-attachments/assets/c6e3a8aa-e0a2-4bf4-b0c7-1199735525d7
+
 
 ### Project Presentation
 
-<!-- Upload video_presentation.mp4 to GitHub Issues and paste the generated URL below -->
-https://github.com/user-attachments/assets/REPLACE_WITH_PRESENTATION_VIDEO_URL
+
+
+https://github.com/user-attachments/assets/a0ca2737-839d-48ea-b300-9cff3f85e42a
+
+
 
 ## Features
 
